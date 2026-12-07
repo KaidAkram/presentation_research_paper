@@ -1,0 +1,54 @@
+{
+  "format": "float32-interleaved-16",
+  "layout": [
+    "pos.x",
+    "pos.y",
+    "pos.z",
+    "quat.x",
+    "quat.y",
+    "quat.z",
+    "quat.w",
+    "scale.x",
+    "scale.y",
+    "scale.z",
+    "colorLin.r",
+    "colorLin.g",
+    "colorLin.b",
+    "opacity",
+    "flags",
+    "phase"
+  ],
+  "note": "Illustrative surface-sampled Gaussian splat clouds extracted offline by area-weighted barycentric sampling of food_root triangles from the normalized presentation GLBs; NOT trained 3DGS checkpoint files from the research experiments.",
+  "dishes": {
+    "pizza": {
+      "variant": "pizza",
+      "file": "/assets/splats/dish_pizza.splatbin",
+      "totalCount": 5880,
+      "surfaceCount": 5500,
+      "haloCount": 380,
+      "floatsPerSplat": 16,
+      "surfaceArea": 7.8681,
+      "bytes": 376320
+    },
+    "pasta": {
+      "variant": "pasta",
+      "file": "/assets/splats/dish_pasta.splatbin",
+      "totalCount": 5880,
+      "surfaceCount": 5500,
+      "haloCount": 380,
+      "floatsPerSplat": 16,
+      "surfaceArea": 17.7236,
+      "bytes": 376320
+    },
+    "sandwich": {
+      "variant": "sandwich",
+      "file": "/assets/splats/dish_sandwich.splatbin",
+      "totalCount": 5880,
+      "surfaceCount": 5500,
+      "haloCount": 380,
+      "floatsPerSplat": 16,
+      "surfaceArea": 8.9233,
+      "bytes": 376320
+    }
+  }
+}

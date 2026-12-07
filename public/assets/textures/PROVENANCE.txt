@@ -1,0 +1,29 @@
+Illustrative food materials for the interactive research presentation
+
+Generated with the built-in image_gen tool on 2026-12-07.
+These are presentation illustrations, not captures of the measured research datasets.
+Original generated files were copied into this project. No remote assets are required at runtime.
+
+Current runtime use after the dark-studio overhaul:
+- pizza-albedo.png is printed photography on the luxury menu's right page only.
+- pasta-albedo.png is retained for provenance; runtime rigatoni is multipart geometry.
+- sandwich-materials.png supplies separate ingredient swatches on independent bread,
+  leaf and tomato meshes.
+- Pizza and pasta surfaces now use deterministic procedural ingredient albedo,
+  normal and roughness maps from StudioMaterials.ts. These are illustrative assets.
+
+Saved assets:
+public/assets/textures/pizza-albedo.png
+public/assets/textures/pasta-albedo.png
+public/assets/textures/sandwich-materials.png
+
+Final prompts:
+
+PIZZA
+Use case: product-mockup. Asset type: photorealistic albedo color texture to map onto a dimensional pizza mesh in a WebGL research presentation. Create one exact orthographic overhead top-down flat-lay photograph of an entire artisan Italian pizza Diavola, perfectly centered in a square image. The round pizza is 94% of the square width, with a narrow uniform plain neutral warm beige margin. Thick irregular airy golden-brown Neapolitan crust ring, genuine dark tiny leopard char blisters and flour pores. Center is natural ivory melted mozzarella with irregular caramelized brown bubbles, visible pockets of red tomato sauce, 13 naturally scattered cured red pepperoni slices with authentic tiny white fat flecks and darker curled cooked rims, five small fresh deep green basil leaves with visible delicate leaf veins. Real edible food photographed in extraordinary macro detail, natural appetizing restrained colors. Flat diffuse cross-polarized light, minimal directional shadows and minimal baked highlights, everything in sharp focus, strictly vertical overhead camera, zero perspective, no plate, no utensils, no table texture, no hands, no text, no border, no logos. Absolutely a real culinary photograph, no illustration, no plastic, no cartoon, no 3D render. 2048x2048 square.
+
+PASTA
+Use case: product-mockup. Asset type: photographic top-down albedo texture for a 3D pasta bowl. A strictly orthographic straight overhead culinary photograph of a whole round matte charcoal blue-black glazed ceramic bowl full of authentic rigatoni al ragu. The entire bowl is perfectly centered in a square and fills 96% width; the thin outermost margin is plain near-black charcoal. The central 75% diameter contains a generous appetizing mound of real short large hollow rigatoni pasta, naturally irregular, coated with rich reddish-brown slow-cooked minced beef tomato ragu, tiny pieces of meat adhering to ribbed golden pasta tubes, scattered finely grated parmesan and three tiny fresh green basil leaves. The dark inner bowl wall and narrow dark ceramic rim are clearly visible all around the food. True macro food photograph with superb realistic fine detail, zero illustration or 3D render appearance. Flat diffuse neutral light with minimal directional shadows, no specular glare, maximum depth of field. Perfect vertical overhead view, no perspective, no utensils, no hands, no props, no table texture, no text or watermark. Square 2048x2048.
+
+SANDWICH MATERIAL ATLAS
+Use case: product-mockup. Asset type: 2 by 2 material texture atlas for realistic 3D sandwich ingredients. Exactly FOUR equal square photographic material swatches in a perfect 2x2 grid, filling entire square edge-to-edge, no gaps, no frames, absolutely no labels or text. Upper-left quadrant: extreme macro photograph of golden toasted white sandwich bread top surface, organic small pores, brown grilled and toasted mottling, no shape boundary, fills entire quadrant. Upper-right quadrant: extreme macro cross section of soft ivory bread crumb, thousands of fine irregular airy pores with subtle dark cavities, natural warm creamy color, fills quadrant. Lower-left quadrant: extreme macro surface of real fresh crisp green lettuce leaf with fine capillary veins, folds, natural water highlights, fills quadrant. Lower-right quadrant: exact flat top-down macro of one real ripe red tomato slice filling the square corner to corner, natural seed chambers and translucent juice pulp, no white background. True photographic natural food materials, sharp microtexture, flat diffuse light and minimal shadows, not a 3D render, no illustration, no plastic. Square 2048x2048.

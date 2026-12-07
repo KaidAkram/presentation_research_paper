@@ -1,0 +1,324 @@
+{
+  "generatedAt": "2026-12-05",
+  "pipelineNote": "Blender and Blender MCP were NOT available on this machine (verified absent from Program Files, PATH, and MCP servers). All GLB models were reproducibly constructed/cleaned, UV-mapped, normalized, and packed into binary glTF 2.0 via offline Python geometry/texture tools (tools/build_hero_assets.py, tools/build_paper_assets.py) and visually verified in headless Chromium Three.js WebGL2.",
+  "provenanceNotice": "All 3D food and hardware GLBs are illustrative physical presentation props, NOT direct 3DGS reconstructions or trained experimental outputs from the research paper.",
+  "assets": [
+    {
+      "path": "public/assets/models\\dish_pizza.glb",
+      "bytes": 2206288,
+      "sha256": "a95be6acc1c49c58a006ced824132e4f9b66c3cc6c91dfb3fe7756afdd5bd918",
+      "triangles": 22200,
+      "nodes": [
+        "plate_root",
+        "food_root",
+        "dish_pizza_root"
+      ],
+      "images": 6,
+      "name": "dish_pizza.glb",
+      "source": "Mint.gg CC0 pepperoni-pizza (enhanced albedo, dielectric roughness) + Poly Haven CC0 carved_wooden_plate (warm walnut finish) + sculpted basil garnish",
+      "node_contract": [
+        "dish_pizza_root",
+        "plate_root",
+        "food_root"
+      ]
+    },
+    {
+      "path": "public/assets/models\\dish_pasta.glb",
+      "bytes": 2107636,
+      "sha256": "a5fbec2c551c745773354400d5878638d6f2ceb4f0fe38fb28035121b04127aa",
+      "triangles": 33448,
+      "nodes": [
+        "plate_root",
+        "food_root",
+        "dish_pasta_root"
+      ],
+      "images": 9,
+      "name": "dish_pasta.glb",
+      "source": "Authored procedural culinary 3D model: glazed stoneware bowl, ragu mound, 56 curved hollow fluted rigatoni tubes, melted mozzarella curds, and basil leaves",
+      "node_contract": [
+        "dish_pasta_root",
+        "plate_root",
+        "food_root"
+      ]
+    },
+    {
+      "path": "public/assets/models\\dish_sandwich.glb",
+      "bytes": 1332104,
+      "sha256": "108812b8f98d57dd5aa4b7f8230248f99b08b91ddb3c606148607a2f76bf5c1c",
+      "triangles": 20068,
+      "nodes": [
+        "plate_root",
+        "food_root",
+        "dish_sandwich_root"
+      ],
+      "images": 6,
+      "name": "dish_sandwich.glb",
+      "source": "Mint.gg CC0 club-sandwich (warm toasted bread/fillings, zero metallic, dielectric PBR) + crafted matte-black stoneware restaurant plate",
+      "node_contract": [
+        "dish_sandwich_root",
+        "plate_root",
+        "food_root"
+      ]
+    },
+    {
+      "path": "public/assets/models\\rtx_gpu.glb",
+      "bytes": 494104,
+      "sha256": "eafc0997ec12f183b27f0c945cd354b74a7b2c12033a08d46ce961dc5e1f5876",
+      "triangles": 7432,
+      "nodes": [
+        "gpu_chassis",
+        "fan_left",
+        "fan_right",
+        "rtx_gpu_root"
+      ],
+      "images": 9,
+      "name": "rtx_gpu.glb",
+      "source": "Authored CAD-precision hard-surface RTX 3070 Ti dual-fan workstation GPU",
+      "node_contract": [
+        "rtx_gpu_root",
+        "gpu_chassis",
+        "fan_left",
+        "fan_right"
+      ],
+      "fan_axis": "Z"
+    },
+    {
+      "path": "public/assets/models\\webar_smartphone.glb",
+      "bytes": 203020,
+      "sha256": "bbc837599010f708a60b20c2e7768a33508e1c25a91e55b1a14ccd5dfbee8fbc",
+      "triangles": 2672,
+      "nodes": [
+        "phone_chassis",
+        "screen",
+        "webar_smartphone_root"
+      ],
+      "images": 4,
+      "name": "webar_smartphone.glb",
+      "source": "Authored CAD-precision titanium smartphone with UV-mapped WebAR food menu OLED screen",
+      "node_contract": [
+        "webar_smartphone_root",
+        "phone_chassis",
+        "screen"
+      ],
+      "screen_facing": "+Z"
+    },
+    {
+      "path": "public/assets/models\\printed_menu.glb",
+      "bytes": 128948,
+      "sha256": "df4a77d5f79802cfab286729a72d79cbff7f314fb1f8786ba467408b1699768d",
+      "triangles": 1956,
+      "nodes": [
+        "printed_menu_root"
+      ],
+      "images": 1,
+      "name": "printed_menu.glb",
+      "source": "Authored open hardcover restaurant menu stand with UV-mapped menu typography & dish thumbnails",
+      "node_contract": [
+        "printed_menu_root"
+      ]
+    },
+    {
+      "path": "public/assets/models\\camera_mini.glb",
+      "bytes": 3648588,
+      "sha256": "6b43d1414ddc1d6baf68fbbdb7c4a6c8b6c4ae19b3619a7e30159a1d66221783",
+      "triangles": 20967,
+      "nodes": [
+        "camera_mini_root"
+      ],
+      "images": 6,
+      "name": "camera_mini.glb",
+      "source": "Poly Haven CC0 Camera_01 (cleaned: strap removed, optical sapphire lens fixed, normalized upright +Z lens axis)",
+      "node_contract": [
+        "camera_mini_root"
+      ],
+      "optical_axis": "+Z"
+    },
+    {
+      "path": "public/assets/models\\turntable_studio_rig.glb",
+      "bytes": 6291084,
+      "sha256": "c23c2e4510d636e5c3b7d24d7b2b4d723b09b05931c85f71dfd8598de0bc93d2",
+      "triangles": 29961,
+      "nodes": [
+        "tripod_camera",
+        "studio_floodlight",
+        "turntable_base",
+        "platter",
+        "turntable_studio_rig_root"
+      ],
+      "images": 15,
+      "name": "turntable_studio_rig.glb",
+      "source": "Authored brushed aluminum motorized turntable + articulated platter node + Poly Haven CC0 Camera_01 on tripod + Poly Haven CC0 flood_lights standing key lamp",
+      "node_contract": [
+        "turntable_studio_rig_root",
+        "turntable_base",
+        "platter",
+        "tripod_camera",
+        "studio_floodlight"
+      ],
+      "platter_axis": "Y"
+    },
+    {
+      "path": "public/assets/models\\boxing_ring.glb",
+      "bytes": 519984,
+      "sha256": "e3408de98fe110218f1567d23c2d1c1b9f10bdb1d2df1e7e9bed59a439721016",
+      "triangles": 17344,
+      "nodes": [
+        "boxing_ring_root"
+      ],
+      "images": 3,
+      "name": "boxing_ring.glb",
+      "source": "Authored championship arena with woven canvas mat, blue/red turnbuckle pads, and catenary ropes",
+      "node_contract": [
+        "boxing_ring_root"
+      ],
+      "deck_surface_y": 0.54
+    },
+    {
+      "path": "public/assets/models\\balance_scale.glb",
+      "bytes": 844512,
+      "sha256": "4f32908827c03dd8e6604cbbe39e5249e891cd92e05e804884aff3bb618e547b",
+      "triangles": 17144,
+      "nodes": [
+        "scale_column",
+        "left_pan",
+        "right_pan",
+        "beam",
+        "balance_scale_root"
+      ],
+      "images": 3,
+      "name": "balance_scale.glb",
+      "source": "Authored antique brass museum justice scale with crowned winged finial, pivoted beam, and 3-strand beaded chains",
+      "node_contract": [
+        "balance_scale_root",
+        "scale_column",
+        "beam",
+        "left_pan",
+        "right_pan"
+      ],
+      "fulcrum_pivot": [
+        0.0,
+        3.22,
+        0.0
+      ],
+      "pan_surface_local_y": -1.55
+    },
+    {
+      "path": "public/assets/models\\pointer_hand.glb",
+      "bytes": 1735400,
+      "sha256": "8e21a39174c15247adfe356d9d864239659461915830504f0fed9b02a93333e0",
+      "triangles": 18980,
+      "nodes": [
+        "index_tip",
+        "pointer_hand_root"
+      ],
+      "images": 3,
+      "name": "pointer_hand.glb",
+      "source": "Mint.gg CC0 robot-hand reshaped smoothly into index-pointing gesture with explicit index_tip node",
+      "node_contract": [
+        "pointer_hand_root",
+        "index_tip"
+      ],
+      "index_tip_local": [
+        0.1223,
+        0.9935,
+        -0.0308
+      ],
+      "pointing_axis": "+Y"
+    },
+    {
+      "path": "public/assets/models\\paper_page_1.glb",
+      "bytes": 1048364,
+      "sha256": "a0eaee4c64ae1ea5876173228eba378f8dc799b88ed23c8e9e8a04881f9b7c26",
+      "triangles": 7248,
+      "nodes": [
+        "paper_page_1"
+      ],
+      "images": 2,
+      "name": "paper_page_1.glb",
+      "source": "Rendered 220 DPI US Letter IEEE paper page 1 (1870x2420)",
+      "aspect": 0.77273
+    },
+    {
+      "path": "public/assets/models\\paper_page_2.glb",
+      "bytes": 1073416,
+      "sha256": "34fba52ad705da142709ee287bf9d9d959ca156673e98a8d292657786b90bc2f",
+      "triangles": 7248,
+      "nodes": [
+        "paper_page_2"
+      ],
+      "images": 2,
+      "name": "paper_page_2.glb",
+      "source": "Rendered 220 DPI US Letter IEEE paper page 2 (1870x2420)",
+      "aspect": 0.77273
+    },
+    {
+      "path": "public/assets/models\\paper_page_3.glb",
+      "bytes": 1555356,
+      "sha256": "9ce4ee434be1b8541943346156fc0cbc9853db40f08ed1cf12e04f8a5f887882",
+      "triangles": 7248,
+      "nodes": [
+        "paper_page_3"
+      ],
+      "images": 2,
+      "name": "paper_page_3.glb",
+      "source": "Rendered 220 DPI US Letter IEEE paper page 3 (1870x2420)",
+      "aspect": 0.77273
+    },
+    {
+      "path": "public/assets/models\\paper_page_4.glb",
+      "bytes": 1069252,
+      "sha256": "22f20e895ace1c388a553ef0b9e3644fcda33686385671e26b9f135e9f33e7b6",
+      "triangles": 7248,
+      "nodes": [
+        "paper_page_4"
+      ],
+      "images": 2,
+      "name": "paper_page_4.glb",
+      "source": "Rendered 220 DPI US Letter IEEE paper page 4 (1870x2420)",
+      "aspect": 0.77273
+    },
+    {
+      "path": "public/assets/models\\paper_page_5.glb",
+      "bytes": 1248768,
+      "sha256": "186c4645c8c34d32528bd2ab7a349ebdfe6fe1149440602a4625a0560ae6c9f0",
+      "triangles": 7248,
+      "nodes": [
+        "paper_page_5"
+      ],
+      "images": 2,
+      "name": "paper_page_5.glb",
+      "source": "Rendered 220 DPI US Letter IEEE paper page 5 (1870x2420)",
+      "aspect": 0.77273
+    },
+    {
+      "path": "public/assets/models\\paper_page_6.glb",
+      "bytes": 1208004,
+      "sha256": "6c9eea1db0cc98b9b06a37f49f072021649addb8393a42e9b6d42a79430ab213",
+      "triangles": 7248,
+      "nodes": [
+        "paper_page_6"
+      ],
+      "images": 2,
+      "name": "paper_page_6.glb",
+      "source": "Rendered 220 DPI US Letter IEEE paper page 6 (1870x2420)",
+      "aspect": 0.77273
+    },
+    {
+      "path": "public/assets/models\\research_paper_stack.glb",
+      "bytes": 291188,
+      "sha256": "2231b16b559ec862415979cc654bc1618001692982d90dcc5edf2cbdfd4eac6b",
+      "triangles": 9480,
+      "nodes": [
+        "stack_sheet_0",
+        "stack_sheet_1",
+        "stack_sheet_2",
+        "stack_sheet_3",
+        "stack_sheet_4",
+        "research_paper_stack_root"
+      ],
+      "images": 1,
+      "name": "research_paper_stack.glb",
+      "source": "Layered 5-sheet physical manuscript backing stack matching US Letter curl geometry"
+    }
+  ]
+}

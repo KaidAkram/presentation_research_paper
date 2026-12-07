@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { margin: 0; background: #1e2433; overflow: hidden; font-family: system-ui, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/node_modules/three/build/three.module.js",
+      "three/addons/": "/node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const params = new URLSearchParams(location.search);
+const modelUrl = params.get('model');
+const angle = params.get('angle') || 'iso';
+const showGrid = params.get('grid') !== '0';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(800, 600);
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#23293a');
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.85;
+
+const key = new THREE.DirectionalLight(0xfff7ed, 2.0);
+key.position.set(4, 6, 5);
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xcbd5e1, 0.75);
+fill.position.set(-5, 2, -4);
+scene.add(fill);
+
+if (showGrid) {
+  const grid = new THREE.GridHelper(4, 16, 0x64748b, 0x334155);
+  scene.add(grid);
+}
+
+const camera = new THREE.PerspectiveCamera(40, 800 / 600, 0.05, 100);
+
+const loader = new GLTFLoader();
+loader.load(modelUrl, (gltf) => {
+  const root = gltf.scene;
+  const rawBox = new THREE.Box3().setFromObject(root);
+  const rawSize = new THREE.Vector3();
+  rawBox.getSize(rawSize);
+
+  const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z) || 1;
+  const s = 2.0 / maxDim;
+  root.scale.setScalar(s);
+  const box = new THREE.Box3().setFromObject(root);
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+  root.position.sub(center);
+  box.setFromObject(root);
+  root.position.y -= box.min.y;
+
+  // Visualize index_tip marker if present (magenta sphere) to verify tip alignment
+  const tipNode = root.getObjectByName('index_tip');
+  if (tipNode) {
+    const marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.035, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    tipNode.add(marker);
+  }
+
+  scene.add(root);
+  const fitBox = new THREE.Box3().setFromObject(root);
+  const targetY = (fitBox.min.y + fitBox.max.y) * 0.5;
+
+  if (angle === 'front') camera.position.set(0, targetY + 0.08, 3.1);
+  else if (angle === 'back') camera.position.set(0, targetY + 0.15, -3.1);
+  else if (angle === 'top') camera.position.set(0, 3.6, 0.45);
+  else camera.position.set(2.25, targetY + 1.15, 2.45);
+
+  camera.lookAt(0, targetY, 0);
+  renderer.render(scene, camera);
+
+  window.__MODEL_META = {
+    rawSize: rawSize.toArray().map((n) => Number(n.toFixed(3))),
+    rawMinY: Number(rawBox.min.y.toFixed(4)),
+    meshes: (() => { let n = 0; root.traverse((o) => { if (o.isMesh) n++; }); return n; })(),
+    nodeNames: (() => { const names = []; root.traverse((o) => { if (o.name) names.push(o.name); }); return names; })()
+  };
+  window.__READY = true;
+}, undefined, (err) => {
+  window.__ERROR = String(err);
+  window.__READY = true;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "pizza": {
+    "path": "public\\models\\dish_pizza.glb",
+    "bytes": 4067972,
+    "sha256": "a6c6564440a135df630a78495907702b6da3d63f01fe8cf01130037a25289e9e",
+    "triangles": 330664,
+    "nodes": [
+      "plate_root",
+      "food_root",
+      "dish_pizza_root"
+    ],
+    "images": 6,
+    "source": {
+      "type": "captured pizza surface reconstruction",
+      "input": "D:/3DGS/gaussian-splatting/output/glomap_v2/Dish_turning/Dishturningexp2/Dish_1_experiment_v2/point_cloud/iteration_best/point_cloud_web.ply",
+      "processing": "Captured pizza colors and height retained. Largest connected surface, smoothed signed-distance silhouette, outward-wound closed crust walls, 2048px atlas and ceramic plate."
+    },
+    "compression": "KHR_draco_mesh_compression"
+  },
+  "pasta": {
+    "path": "public\\models\\dish_pasta.glb",
+    "bytes": 3190416,
+    "sha256": "81188a1397e191471775cb1e330caded8a8d2f1ed3f6e838d6dc8fe4d25f85c4",
+    "triangles": 180424,
+    "nodes": [
+      "plate_root",
+      "food_root",
+      "dish_pasta_root"
+    ],
+    "images": 12,
+    "source": {
+      "type": "authored PBR illustration",
+      "method": "58 individually transformed hollow ridged tubes, 230 ragu pieces over a sauce bed, 130 parmesan flakes and curved herbs. Authored albedo, normal and roughness maps with ingredient swatches from the project texture library. Created using Python glTF tooling."
+    },
+    "compression": "KHR_draco_mesh_compression"
+  },
+  "sandwich": {
+    "path": "public\\models\\dish_sandwich.glb",
+    "bytes": 4563976,
+    "sha256": "3564ee9114a544aa70a0f0955fadef7a68b0351d4e8ffbf7e9218858ec4fa21d",
+    "triangles": 21348,
+    "nodes": [
+      "plate_root",
+      "food_root",
+      "dish_sandwich_root"
+    ],
+    "images": 16,
+    "source": {
+      "type": "CC0 mesh with authored PBR material upgrade",
+      "mesh_source": "https://mint.gg/free-3d-models/club-sandwich",
+      "license": "CC0-1.0",
+      "modifications": "Independent toasted-face, porous-crumb, leaf and tomato photographic material swatches, dielectric roughness and normal maps, centered pivot and authored stoneware plate. The source mesh is authored/generated, not a photogrammetry scan."
+    },
+    "compression": "KHR_draco_mesh_compression"
+  }
+}

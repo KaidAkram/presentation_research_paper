@@ -9,7 +9,7 @@ interface PresentationHUDProps {
 export const PresentationHUD: React.FC<PresentationHUDProps> = (p) => (
   <nav aria-label="Presentation navigation controls" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
     <div className="studio-dock pointer-events-auto flex max-w-full items-center gap-2 rounded-2xl px-2.5">
-      <div className="flex min-w-0 items-center gap-2 px-2 font-mono text-[10px]">
+      <div className="flex min-w-0 items-center gap-2 px-2 font-mono text-[12.5px]">
         <span className="text-slate-500">ACT {p.currentSlide.act}</span>
         <span className="text-slate-900">{String(p.currentIndex + 1).padStart(2, '0')}<span className="text-slate-600"> / 18</span></span>
         <span className="hidden max-w-[135px] truncate font-sans text-slate-500 xl:block">{p.currentSlide.shortTitle}</span>
@@ -20,7 +20,7 @@ export const PresentationHUD: React.FC<PresentationHUDProps> = (p) => (
         <button className="dock-button" aria-label={p.isPlaying ? 'Pause animation' : 'Play animation'} title="Play / Pause (K)" onClick={p.onTogglePlay}>{p.isPlaying ? <Pause size={14} /> : <Play size={14} />}</button>
         <button className="dock-button" aria-label="Next slide" title="Next slide (→ / Space)" onClick={p.onNext} disabled={p.currentIndex === 17}><ChevronRight size={16} /></button>
       </div>
-      <span className="hidden px-2 font-mono text-[10px] tabular-nums text-slate-500 sm:block">{String(Math.floor(p.elapsedSec / 60)).padStart(2, '0')}:{String(Math.floor(p.elapsedSec % 60)).padStart(2, '0')}</span>
+      <span className="hidden px-2 font-mono text-[12.5px] tabular-nums text-slate-500 sm:block">{String(Math.floor(p.elapsedSec / 60)).padStart(2, '0')}:{String(Math.floor(p.elapsedSec % 60)).padStart(2, '0')}</span>
       <div className="hidden items-center gap-[5px] px-2 md:flex">
         {SLIDES.map((s, i) => <button key={s.id} aria-label={`Go to slide ${s.id}: ${s.shortTitle}`} aria-current={i === p.currentIndex ? 'step' : undefined} title={`${s.id} · ${s.shortTitle}`} onClick={() => p.onJump(i)} className={`h-[5px] rounded-full transition-all ${i === p.currentIndex ? 'w-4 bg-blue-400' : i < p.currentIndex ? 'w-[5px] bg-slate-500 hover:bg-slate-200' : 'w-[5px] bg-slate-700 hover:bg-slate-400'}`} />)}
       </div>

@@ -11,10 +11,7 @@ import {
   SplatDepthSorter,
 } from './GaussianSplatMaterial';
 import { dampFactor, usePresentationClock } from './PresentationTimeline';
-import { CulinaryPizza3D } from './CulinaryPizza3D';
-import { CulinaryPasta3D, CulinarySandwich3D } from './CulinaryFoods3D';
 import { Inspectable3D } from './ModelInspection';
-import { ContactShadows } from '@react-three/drei';
 import { CovarianceCloud } from './VolumetricGaussian';
 
 export type DishVariant = 'pizza' | 'pasta' | 'sandwich';

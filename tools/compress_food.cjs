@@ -4,8 +4,10 @@ const draco = require('draco3d');
 
 async function main() {
   const encoderModule = await draco.createEncoderModule({});
-  for (const dish of ['pizza', 'pasta', 'sandwich']) {
-    const filename = path.join('public/models', 'dish_' + dish + '.glb');
+  const filenames = process.argv.slice(2);
+  if (!filenames.length) filenames.push(...['pizza','pasta','sandwich'].map(dish => 'dish_' + dish + '.glb'));
+  for (const dish of filenames) {
+    const filename = path.join('public/models', dish);
     const input = fs.readFileSync(filename);
     const jsonLength = input.readUInt32LE(12);
     const gltf = JSON.parse(input.subarray(20, 20 + jsonLength).toString());
@@ -42,8 +44,9 @@ async function main() {
       builder.AddFacesToMesh(target, faces.length / 3, Int32Array.from(faces));
       const attributes = {};
       for (const [semantic, index] of Object.entries(primitive.attributes)) {
-        const type = { POSITION: encoderModule.POSITION, NORMAL: encoderModule.NORMAL, TEXCOORD_0: encoderModule.TEX_COORD }[semantic];
-        attributes[semantic] = builder.AddFloatAttributeToMesh(target, type, gltf.accessors[index].count, semantic === 'TEXCOORD_0' ? 2 : 3, accessor(index));
+        const type = { POSITION: encoderModule.POSITION, NORMAL: encoderModule.NORMAL, TEXCOORD_0: encoderModule.TEX_COORD, TEXCOORD_1: encoderModule.TEX_COORD }[semantic] ?? encoderModule.GENERIC;
+        const components = {SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[gltf.accessors[index].type];
+        attributes[semantic] = builder.AddFloatAttributeToMesh(target, type, gltf.accessors[index].count, components, accessor(index));
       }
       encoder.SetSpeedOptions(5, 5);
       encoder.SetAttributeQuantization(encoderModule.POSITION, 15);

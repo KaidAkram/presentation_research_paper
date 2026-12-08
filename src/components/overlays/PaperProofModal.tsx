@@ -1,4 +1,12 @@
 import { publicAsset } from '../../publicAsset';
+import { MathTex } from '../MathTex';
+
+const PROOF_EQUATIONS: Record<string,string> = {
+  's5-eq1': String.raw`\Sigma_i=R_iS_iS_i^\top R_i^\top`,
+  's5-eq2': String.raw`\Sigma'_i=JW\Sigma_iW^\top J^\top`,
+  's6-eq3-6': String.raw`0.8\mathcal L_1+0.2(1-\mathrm{SSIM})`,
+  's15-sec6bc': String.raw`\operatorname{ecc}(\Sigma_i)>10^3`,
+};
 import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, ExternalLink, FileText, Sparkles, X } from 'lucide-react';
 import { SlideMeta } from '../../data/slides';
@@ -97,7 +105,7 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
               <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 font-display text-base tracking-wider text-slate-900">
                 {displayLabel}
               </span>
-              <span className="font-mono text-[11px] text-blue-700/90">
+              <span className="font-mono text-[13.8px] text-blue-700/90">
                 Page {displayPage} {activeTarget ? `· ${activeTarget.sectionRef}` : ''}
               </span>
 
@@ -110,9 +118,9 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
                       aria-pressed={idx === activeTargetIndex}
                       data-proof-target={t.id}
                       onClick={() => onSelectTargetIndex(idx)}
-                      className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold transition ${
+                      className={`rounded-md px-2 py-0.5 font-mono text-[13.8px] font-semibold transition ${
                         idx === activeTargetIndex
-                          ? 'bg-emerald-500/100 text-slate-900 shadow'
+                          ? 'bg-emerald-500 text-slate-900 shadow'
                           : 'text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -127,7 +135,7 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
               <button
                 type="button"
                 onClick={() => setReaderOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-900 transition hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[13.8px] font-medium text-slate-900 transition hover:bg-slate-50"
                 title="Open accessible 2D page image & PDF link"
               >
                 <BookOpen className="h-3.5 w-3.5 text-sky-700" />
@@ -137,7 +145,7 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
                 href={publicAsset('/Towards_Resource_Aware_3D_Gaussian_Splatting_for_Photorealistic.pdf')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-medium text-blue-700 transition hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[13.8px] font-medium text-blue-700 transition hover:bg-slate-50"
               >
                 <span>PDF</span>
                 <ExternalLink className="h-3 w-3" />
@@ -147,7 +155,7 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close paper proof (Escape)"
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-slate-900 transition hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-mono text-[13.8px] font-bold text-slate-900 transition hover:bg-slate-50"
               >
                 <X className="h-3.5 w-3.5" />
                 <span>Close (Esc)</span>
@@ -165,18 +173,18 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                <span className="inline-flex items-center gap-1 font-mono text-[12.5px] font-bold uppercase tracking-wider text-emerald-700">
                   <Sparkles className="h-3 w-3" />
                   {activeTarget.calloutHeadline}
                 </span>
-                <span className="rounded bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-blue-700">
+                <span className="rounded bg-slate-50 px-1.5 py-0.5 font-mono text-[12.5px] text-blue-700">
                   Page {activeTarget.page}
                 </span>
               </div>
-              <div className="mt-1 font-display text-3xl leading-none tracking-wide text-emerald-700">
-                {activeTarget.calloutStat}
+              <div className="proof-math mt-2 text-2xl leading-snug text-emerald-700">
+                {PROOF_EQUATIONS[activeTarget.id] ? <MathTex tex={PROOF_EQUATIONS[activeTarget.id]} /> : activeTarget.calloutStat}
               </div>
-              <p className="mt-1.5 text-[11px] leading-snug text-slate-600">
+              <p className="mt-1.5 text-[13.8px] leading-snug text-slate-600">
                 {activeTarget.calloutDetail}
               </p>
             </div>
@@ -217,7 +225,7 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
                         aria-pressed={idx === activeTargetIndex}
                       data-proof-target={t.id}
                       onClick={() => onSelectTargetIndex(idx)}
-                        className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold transition ${
+                        className={`rounded-md px-2 py-0.5 font-mono text-[13.8px] font-semibold transition ${
                           idx === activeTargetIndex
                             ? 'bg-white text-slate-900'
                             : 'text-slate-600 hover:bg-white'
@@ -232,7 +240,7 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
                   href={publicAsset('/Towards_Resource_Aware_3D_Gaussian_Splatting_for_Photorealistic.pdf')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-900 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-[13.8px] font-semibold text-slate-900 hover:bg-slate-50"
                 >
                   <span>Open Full PDF</span>
                   <ExternalLink className="h-3 w-3" />
@@ -241,7 +249,7 @@ export const PaperProofModal: React.FC<PaperProofModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setReaderOpen(false)}
-                    className="rounded-lg bg-blue-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-900 hover:bg-blue-700"
+                    className="rounded-lg bg-blue-500/15 px-2.5 py-1 font-mono text-[13.8px] font-semibold text-slate-900 hover:bg-blue-700"
                   >
                     Back to 3D Proof
                   </button>

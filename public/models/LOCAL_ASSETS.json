@@ -1,0 +1,92 @@
+[
+  {
+    "file": "pasta_bowl_-_polycam.glb",
+    "kind": "pasta",
+    "original_sha256": "c1cbbd442dfdfe8f6d71645ec890246de14d4048a873c710752fb170cea2527d",
+    "source": {
+      "author": "Moshe Caine (https://sketchfab.com/moshecaine)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/pasta-bowl-polycam-732042b6cff4493eb6281d90e1b46dc1",
+      "title": "Pasta Bowl - Polycam"
+    },
+    "bytes": 2975568,
+    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
+    "sha256": "8cec59e8e3641d0cfe720a469407bd9f4907c481b8c7ae11fe7d1d439b3ec5cf",
+    "compression": "KHR_draco_mesh_compression"
+  },
+  {
+    "file": "pizza.glb",
+    "kind": "pizza",
+    "original_sha256": "3015eac20c5d3e659d25104c80e3cada2023492ca3e696848919f747744c3494",
+    "source": {
+      "author": "Gurkha (https://sketchfab.com/gurkha)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/pizza-53ea3b41f92c475295367c1096538573",
+      "title": "Pizza"
+    },
+    "bytes": 8716476,
+    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
+    "sha256": "a6dc27ea42748efc469a9aaf8437983c6fff79aab13be1f58b0dfe8f1e4690b2",
+    "compression": "KHR_draco_mesh_compression"
+  },
+  {
+    "file": "e76432de58f045f2a4384b03bf2e1f6e.glb",
+    "kind": "sandwich",
+    "original_sha256": "445c572a71831198e9e6b42000f1816e881049806c66cf4559082a9d5dbe7bdd",
+    "source": {
+      "author": "seirogan (https://sketchfab.com/seirogan)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/e76432de58f045f2a4384b03bf2e1f6e",
+      "title": "ショルダーベーコンサンド"
+    },
+    "bytes": 2576772,
+    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
+    "sha256": "a03d5636b28f75d60feefcd1483de9aac871b46ebcd3a6d33478e32444c442aa",
+    "compression": "KHR_draco_mesh_compression"
+  },
+  {
+    "file": "panuccis_pizza.glb",
+    "kind": "decorative_pizza",
+    "original_sha256": "19d21c93e95a9fa978a05395d1c4bc6f5dbf7f168a46e58eacd0439724205513",
+    "source": {
+      "author": "CzernO (https://sketchfab.com/czernobog)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/panuccis-pizza-4f84fe04f0354453b14fd244d19e76a7",
+      "title": "Panucci's Pizza"
+    },
+    "bytes": 257532,
+    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
+    "sha256": "b5aefe309ad283c189cd915b097cc0215d1448262d16dc3d4b15f1e81c5b6804",
+    "compression": "KHR_draco_mesh_compression"
+  },
+  {
+    "file": "club_sandwich_pile.glb",
+    "kind": "decorative_sandwich",
+    "original_sha256": "83a5f34e9e0acb599e6cc5ae2fd513eaef37ed5bde671f5680ed5b246d83c7f7",
+    "source": {
+      "author": "alban (https://sketchfab.com/alban)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/club-sandwich-pile-82fa791d53d8483c8a35c80a6369a68a",
+      "title": "Club sandwich pile"
+    },
+    "bytes": 3473800,
+    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
+    "sha256": "b9194be13f35243ada8b4c3f559772a4da545f4cd8aac82f03373c6ca1496dd2",
+    "compression": "KHR_draco_mesh_compression"
+  },
+  {
+    "file": "stamp_of_the_jewish_religious_congregation.glb",
+    "kind": "stamp",
+    "original_sha256": "a6938f41060dbec9f59be2de45595998764bef992ce51ce0a456d49252a45ead",
+    "source": {
+      "author": "Virtual Museums of Małopolska (https://sketchfab.com/WirtualneMuzeaMalopolski)",
+      "license": "CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)",
+      "source": "https://sketchfab.com/3d-models/stamp-of-the-jewish-religious-congregation-2119148f2741425aa4eec00f970b3720",
+      "title": "Stamp of the Jewish Religious Congregation"
+    },
+    "bytes": 2241308,
+    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
+    "sha256": "f309fa88148c3737191629471665733db2fe853271fd61535f291b603e21d609",
+    "compression": "KHR_draco_mesh_compression"
+  }
+]

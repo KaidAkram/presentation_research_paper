@@ -1,3 +1,7 @@
+# Current runtime food and stamp assets
+
+The current presentation uses the supplied GLBs in public/models. Creator, source links, CC-BY/CC0 licenses and modifications are listed in [the current attribution file](../../models/ATTRIBUTION.md). Earlier preparation records below describe archived props.
+
 # 3D Asset Provenance, Licenses & Attribution
 
 Current editorial update: runtime food now loads from `public/models/`. See `public/models/PROVENANCE.json` for the exact source, generation method and SHA-256 of each current GLB. Pizza uses a surface reconstructed from a local captured point cloud; pasta is an authored ingredient-textured PBR model; sandwich uses the cached Mint CC0 mesh with separate photographic ingredient materials. These models are illustrative presentation assets, not substitutes for the paper's measured PLY files. The files in the table below remain legacy props and original preparation records. Paper Pages 1, 4 and 5 were regenerated from the actual PDF at 2048px wide; paper materials use matte roughness 0.85.

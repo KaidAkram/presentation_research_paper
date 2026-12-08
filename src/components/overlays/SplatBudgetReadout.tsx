@@ -8,7 +8,7 @@ export function SplatBudgetReadout({ threshold, degree }: { threshold:number; de
     return {count,total:data.totalCount,mb:count*[14,23,38,62][degree]*4/1e6};
   },[data,threshold,degree]);
   useEffect(()=>{(window as unknown as Record<string,unknown>).__SPLAT_STATS__=budget;},[budget]);
-  return <div className="mt-2 rounded-lg border border-slate-200 bg-white/[.025] px-2 py-1.5 font-mono text-[9px] text-slate-500" aria-live="polite">
+  return <div className="mt-2 rounded-lg border border-slate-200 bg-white/[.025] px-2 py-1.5 font-mono text-[11.2px] text-slate-500" aria-live="polite">
     <div className="flex justify-between"><span>Live preview subset</span><span className="text-emerald-700">{budget?`${budget.count.toLocaleString()} / ${budget.total.toLocaleString()} splats`:'Loading…'}</span></div>
     <div className="mt-0.5 flex justify-between text-slate-500"><span>Estimated raw float payload</span><span>{budget?.mb.toFixed(3) ?? '—'} MB</span></div>
   </div>;

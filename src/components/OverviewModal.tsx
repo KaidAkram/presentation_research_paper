@@ -85,7 +85,7 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
                 className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
               >
                 <span className="text-slate-900">{desc}</span>
-                <kbd className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-700">
+                <kbd className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[13.8px] font-semibold text-blue-700">
                   {key}
                 </kbd>
               </div>
@@ -138,7 +138,7 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
           {acts.map((act) => (
             <div key={act}>
               <div className="mb-2.5 flex items-center gap-2">
-                <span className="rounded bg-[#2563EB] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider">
+                <span className="rounded bg-[#2563EB] px-2 py-0.5 font-mono text-[13.8px] font-bold uppercase tracking-wider">
                   Act {act}
                 </span>
                 <h3 className="text-sm font-semibold text-slate-900">
@@ -164,7 +164,7 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-blue-700">
+                        <span className="font-mono text-[13.8px] font-bold text-blue-700">
                           {String(s.id).padStart(2, '0')}/18
                         </span>
                         <span
@@ -175,7 +175,7 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
                       <div className="mt-2 font-display text-lg leading-tight tracking-wide text-slate-900 group-hover:text-blue-700">
                         {s.shortTitle}
                       </div>
-                      <p className="mt-1 line-clamp-2 text-[11px] text-slate-900">
+                      <p className="mt-1 line-clamp-2 text-[13.8px] text-slate-900">
                         {s.title}
                       </p>
                     </button>

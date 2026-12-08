@@ -269,7 +269,7 @@ export function App() {
 
       >
         {/* Signature Bookend Giant Backdrop Display Typography strictly bounded inside center protected lane */}
-        {(currentSlide.id === 1 || currentSlide.id === 18) && !interactive.proofOpen && (
+        {(currentSlide.id === 1) && !interactive.proofOpen && (
           <div className="pointer-events-none fixed inset-0 z-[5] flex items-center justify-center px-6 pb-10">
             <h1 className="bookend-title text-center">
               {currentSlide.id === 1 ? PAPER_META.fullTitle : currentSlide.title}

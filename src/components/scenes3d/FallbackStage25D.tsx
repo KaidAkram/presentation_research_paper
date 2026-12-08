@@ -19,7 +19,7 @@ export const FallbackStage25D: React.FC<FallbackProps> = ({
 
   const badge = (
     <div
-      className={`pointer-events-none fixed left-1/2 top-3 z-[12] -translate-x-1/2 rounded-full border px-3 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md ${
+      className={`pointer-events-none fixed left-1/2 top-3 z-[12] -translate-x-1/2 rounded-full border px-3 py-0.5 font-mono text-[12.5px] font-semibold backdrop-blur-md ${
         isLight
           ? 'border-slate-900/20 bg-white/85 text-slate-700'
           : 'border-white/20 bg-slate-950/75 text-sky-700'

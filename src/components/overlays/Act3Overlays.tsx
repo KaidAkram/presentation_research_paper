@@ -54,13 +54,13 @@ export const Act3Overlays: React.FC<Act3Props> = ({
     const uint8On = interactive.ablationToggles.uint8 !== false;
     const interventions = [
       { title: 'CPU uint8 Image Cache', desc: 'Host RAM uint8 storage (4× smaller); JIT de-normalize on GPU.' },
-      { title: 'Alpha-Masked Loss', desc: 'Pre-multiply by binary mask A to eliminate void gradients.' },
-      { title: 'Spatial Bounding Controls', desc: 'Optional scene-bounds pruning (r_bb = -1 turntable isolation).' },
-      { title: 'LPIPS Checkpointing', desc: 'Perceptual checkpointing with 32-px VGG-16 tile shield.' },
+      { title: 'Alpha-Masked Loss', desc: 'Foreground mask A removes void gradients.' },
+      { title: 'Spatial Bounding Controls', desc: <>Turntable isolation with <MathTex tex="r_{\mathrm{bb}}=-1" />.</> },
+      { title: 'LPIPS Checkpointing', desc: 'LPIPS checkpointing with 32 px VGG-16 tiles.' },
     ];
 
     return (
-      <div className="flex h-full flex-col justify-between pb-[68px] pt-4">
+      <div className="vram-slide flex h-full flex-col justify-between pb-[68px] pt-4">
         <TopBanner
           slide={slide}
           onOpenProof={onOpenProof}
@@ -75,8 +75,8 @@ export const Act3Overlays: React.FC<Act3Props> = ({
               }
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 uint8On
-                  ? 'bg-emerald-600 text-slate-900 hover:bg-emerald-500/100'
-                  : 'bg-red-600 text-slate-900 hover:bg-red-500/100'
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+                  : 'bg-red-600 text-white hover:bg-red-500'
               }`}
             >
               <Cpu className="h-3.5 w-3.5" />
@@ -85,21 +85,21 @@ export const Act3Overlays: React.FC<Act3Props> = ({
           }
         />
 
-        <div className="my-auto ml-auto w-full max-w-[595px] space-y-2">
+        <div className="vram-stack my-auto ml-auto w-full max-w-[595px] space-y-2">
           {/* Peak VRAM Bar Card */}
           <div className="pointer-events-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-studio backdrop-blur-xl">
             <div className="mb-1.5 flex items-center justify-between text-xs">
               <span className="font-display text-lg tracking-wide text-slate-900">
                 GPU MEMORY USAGE (PEAK VRAM)
               </span>
-              <span className="rounded border border-red-400/30 bg-red-500/100/20 px-2 py-0.5 font-mono text-[10px] font-bold text-red-700">
+              <span className="rounded border border-red-400/30 bg-red-500/15 px-2 py-0.5 font-mono text-[12.5px] font-bold text-red-700">
                 8.0 GB GPU CEILING
               </span>
             </div>
-            <div className="space-y-2 text-[11px]">
+            <div className="space-y-2 text-[13.8px]">
               <div>
                 <div className="mb-0.5 flex justify-between font-mono">
-                  <span className="text-orange-300">Standard 3DGS</span>
+                  <span className="font-semibold text-orange-700">Standard 3DGS</span>
                   <span className="font-bold text-red-700">12.1 GB (CUDA OOM)</span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-50">
@@ -116,7 +116,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-50">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      uint8On ? 'w-[43%] bg-emerald-500/100' : 'w-[94%] bg-red-600'
+                      uint8On ? 'w-[43%] bg-emerald-500' : 'w-[94%] bg-red-600'
                     }`}
                   />
                 </div>
@@ -132,7 +132,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                 className="pointer-events-auto rounded-xl border border-slate-200 bg-white p-2 text-xs backdrop-blur-xl"
               >
                 <div className="font-semibold text-sky-700">{iv.title}</div>
-                <p className="mt-0.5 text-[10px] leading-snug text-slate-500">
+                <p className="mt-0.5 text-[12.5px] leading-snug text-slate-500">
                   {iv.desc}
                 </p>
               </div>
@@ -144,7 +144,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
             <div className="border-b border-slate-200 bg-slate-50 px-3 py-1 font-display text-base tracking-wide text-slate-900">
               TABLE IV · SYSTEM HARDWARE AND SOFTWARE CONFIGURATION
             </div>
-            <div className="grid grid-cols-1 divide-y divide-slate-100 text-[10px] sm:grid-cols-2 sm:divide-y-0">
+            <div className="hardware-grid divide-y divide-slate-100 text-[12.5px]">
               {HARDWARE_TABLE.map((row) => (
                 <div
                   key={row.component}
@@ -153,7 +153,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                   <span className="font-semibold text-slate-600">
                     {row.component}
                   </span>
-                  <span className="text-right font-mono text-[10px] text-slate-900">
+                  <span className="text-right font-mono text-[12.5px] text-slate-900">
                     {row.spec}
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
               <span className="font-display text-lg tracking-wide text-slate-900">
                 STAGE 1 · SH DEGREE
               </span>
-              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[12.5px] font-bold text-emerald-800">
                 SH 3→2 (-38.7%)
               </span>
             </div>
@@ -193,11 +193,11 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                   onClick={() =>
                     setInteractive((prev) => ({ ...prev, shDegree: deg }))
                   }
-                  className={`flex-1 rounded-lg py-1 font-mono text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                  className={`flex-1 rounded-lg py-1 font-mono text-[13.8px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                     interactive.shDegree === deg
                       ? deg === 2
-                        ? 'bg-emerald-600 text-slate-900 shadow'
-                        : 'bg-[#2563EB] text-slate-900 shadow'
+                        ? 'bg-emerald-600 text-white shadow'
+                        : 'bg-[#2563EB] text-white shadow'
                       : 'bg-slate-50 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -205,7 +205,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                 </button>
               ))}
             </div>
-            <div className="mt-2 rounded-xl bg-slate-50 p-2 text-[11px]">
+            <div className="mt-2 rounded-xl bg-slate-50 p-2 text-[13.8px]">
               <div className="flex justify-between font-mono font-bold text-slate-900">
                 <span>{shRow.coeffs} coeffs/ch</span>
                 <span>{shRow.props} props/pt</span>
@@ -225,13 +225,13 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                 α = {interactive.opacityThreshold.toFixed(3)}
               </span>
             </div>
-            <div className="mt-1.5 rounded-lg bg-slate-50 px-2 py-1 text-center text-xs">
-              <MathTex tex="\alpha_i = \sigma(o_i) < 0.005 \implies \Delta E_{ab} < 1.0" />
+            <div className="mt-1.5 overflow-hidden rounded-lg bg-slate-50 px-1.5 py-1 text-center text-[11px]">
+              <MathTex tex="\sigma(o_i) < 0.005 \;\Rightarrow\; \Delta E_{ab} < 1" />
             </div>
             <div className="mt-2">
               <label
                 htmlFor="opacity-threshold-slider"
-                className="flex items-center justify-between text-[10px] font-medium text-slate-500"
+                className="flex items-center justify-between text-[12.5px] font-medium text-slate-500"
               >
                 <span className="flex items-center gap-1">
                   <Sliders className="h-3 w-3" /> Interactive 3D Threshold
@@ -263,9 +263,9 @@ export const Act3Overlays: React.FC<Act3Props> = ({
             <div className="border-b border-slate-200 bg-slate-50 px-3.5 py-1 font-display text-base tracking-wide text-slate-900">
               TABLE I · SPHERICAL HARMONICS DEGREES (CLICK OR ENTER TO PREVIEW)
             </div>
-            <table className="w-full text-left text-[11px]">
+            <table className="w-full text-left text-[13.8px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[10px] uppercase text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[12.5px] uppercase text-slate-500">
                   <th className="px-3 py-1">Degree L</th>
                   <th className="px-2 py-1">Coeffs</th>
                   <th className="px-2 py-1">Props/Pt</th>
@@ -339,7 +339,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
               <span className="font-display text-lg tracking-wide text-slate-900">
                 PSNR PROGRESSION DURING TRAINING (DISH 1 · 300K)
               </span>
-              <span className="rounded bg-blue-500/10 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-700">
+              <span className="rounded bg-blue-500/10 px-2 py-0.5 font-mono text-[12.5px] font-bold text-blue-700">
                 Diminishing gains after 30K
               </span>
             </div>
@@ -361,22 +361,35 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                 fill="none"
                 stroke="#1D4ED8"
                 strokeWidth="3"
-                className="animate-svg-draw"
+                pathLength={1}
+                strokeDasharray={1}
+                strokeDashoffset={1-Math.min(1,beatTime/6)}
+                style={{transition:'stroke-dashoffset 100ms linear'}}
               />
               {pts.map((p) => (
-                <g key={p.iter}>
+                <g key={p.iter} opacity={beatTime >= pts.indexOf(p)*1.2 ? 1 : .15}>
                   <circle cx={p.x} cy={p.y} r="4.2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.5" />
-                  <text x={p.x} y={p.y - 9} textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-bold">
+                  <text x={p.x} y={p.y - 9} textAnchor="middle" className="fill-slate-800 font-mono text-[11.2px] font-bold">
                     {p.psnr.toFixed(2)}
                   </text>
-                  <text x={p.x} y="144" textAnchor="middle" className="fill-slate-500 font-mono text-[9px]">
+                  <text x={p.x} y="144" textAnchor="middle" className="fill-slate-500 font-mono text-[11.2px]">
                     {p.iter.replace(',000', 'K')}
                   </text>
                 </g>
               ))}
             </svg>
 
-            <p className="mt-1 text-center font-mono text-[9px] text-slate-500">Training iterations (non-linear scale)</p>
+            <p className="mt-1 text-center font-mono text-[11.2px] text-slate-500">Training iterations (non-linear scale)</p>
+            <div className="flex h-12 justify-end pt-2" aria-live="polite">
+              <svg width="0" height="0" aria-hidden="true"><defs>
+                <filter id="stamp-distress"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="12" result="noise" />
+                  <feComponentTransfer in="noise" result="threshold"><feFuncR type="discrete" tableValues="0 0 0 1 1" /></feComponentTransfer>
+                  <feColorMatrix in="threshold" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="wear" />
+                  <feComposite in="SourceGraphic" in2="wear" operator="out" />
+                </filter>
+              </defs></svg>
+              {beatTime>=6.06&&<div className="artifact-ink" style={{filter:'url(#stamp-distress)'}}>HEDGEHOG ARTIFACT</div>}
+            </div>
           </div>
 
           {/* Table V — 100% unobstructed numbers */}
@@ -385,13 +398,13 @@ export const Act3Overlays: React.FC<Act3Props> = ({
               <span className="font-display text-base tracking-wide text-slate-900">
                 TABLE V · EXPERIMENT 1 PROGRESSION
               </span>
-              <span className="flex items-center gap-1 font-mono text-[10px] font-bold text-red-700">
+              <span className="flex items-center gap-1 font-mono text-[12.5px] font-bold text-red-700">
                 <AlertTriangle className="h-3 w-3" /> Peak 34.41 dB · SSIM 0.958 · LPIPS 0.057
               </span>
             </div>
-            <table className="w-full text-left font-mono text-[11px]">
+            <table className="w-full text-left font-mono text-[13.8px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-[10px] text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50 text-[12.5px] text-slate-500">
                   <th className="px-3 py-1">Iteration</th>
                   <th className="px-2 py-1">PSNR</th>
                   <th className="px-2 py-1">SSIM</th>
@@ -434,9 +447,9 @@ export const Act3Overlays: React.FC<Act3Props> = ({
               <button
                 type="button"
                 onClick={onToggleDishAuto}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 font-mono text-[13.8px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                   activeDishPinned
-                    ? 'border-amber-400/50 bg-amber-500/100/20 text-amber-800 hover:bg-amber-500/100/30'
+                    ? 'border-amber-400/50 bg-amber-500/15 text-amber-800 hover:bg-amber-500/25'
                     : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-50'
                 }`}
                 title="Toggle automatic dish spotlight cycling"
@@ -461,7 +474,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                     showFig2Modal: !prev.showFig2Modal,
                   }))
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 font-mono text-xs font-semibold text-slate-900 shadow hover:bg-blue-500/100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 font-mono text-xs font-semibold text-white shadow hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <ImageIcon className="h-3.5 w-3.5" />
                 <span>
@@ -516,25 +529,25 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                       <span className="font-display text-xl text-slate-900">
                         {d.dish}
                       </span>
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/100/20 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700">
+                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[13.8px] font-bold text-emerald-700">
                         -{d.reduction}%
                       </span>
                     </div>
-                    <div className="mt-1.5 grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+                    <div className="mt-1.5 grid grid-cols-3 gap-1.5 font-mono text-[12.5px]">
                       <div className="rounded bg-slate-50 p-1 text-center">
-                        <div className="text-[9px] text-blue-700">PSNR</div>
+                        <div className="text-[11.2px] text-blue-700">PSNR</div>
                         <div className="font-bold text-slate-900">{d.psnr}</div>
                       </div>
                       <div className="rounded bg-slate-50 p-1 text-center">
-                        <div className="text-[9px] text-blue-700">SSIM</div>
+                        <div className="text-[11.2px] text-blue-700">SSIM</div>
                         <div className="font-bold text-slate-900">{d.ssim}</div>
                       </div>
                       <div className="rounded bg-slate-50 p-1 text-center">
-                        <div className="text-[9px] text-blue-700">LPIPS</div>
+                        <div className="text-[11.2px] text-blue-700">LPIPS</div>
                         <div className="font-bold text-slate-900">{d.lpips}</div>
                       </div>
                     </div>
-                    <div className="mt-2 space-y-1 font-mono text-[10px]">
+                    <div className="mt-2 space-y-1 font-mono text-[12.5px]">
                       <div className="flex justify-between text-blue-700">
                         <span>Raw PLY: {d.rawMb} MB</span>
                         <span className="font-bold text-sky-700">
@@ -558,7 +571,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
               })}
             </div>
 
-            <div className="pointer-events-auto mx-auto flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 font-mono text-[11px] text-slate-900 backdrop-blur-xl">
+            <div className="pointer-events-auto mx-auto flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 font-mono text-[13.8px] text-slate-900 backdrop-blur-xl">
               <span className="font-bold text-emerald-700">
                 <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
                 Target &gt; 28.0 dB: <strong className="text-slate-900">31.43–34.34 dB</strong>
@@ -601,13 +614,13 @@ export const Act3Overlays: React.FC<Act3Props> = ({
               <span className="font-display text-lg tracking-wide text-slate-900">
                 TABLE VIII · BASELINE ANALYSIS VS PUBLISHED 3DGS METHODS
               </span>
-              <span className="rounded bg-[#DC2626] px-2 py-0.5 font-mono text-[10px] font-bold text-slate-900">
+              <span className="rounded bg-[#DC2626] px-2 py-0.5 font-mono text-[12.5px] font-bold text-slate-900">
                 PROOF 3
               </span>
             </div>
-            <table className="baseline-table w-full text-left text-xs"><colgroup>{[24,11,14,18,12,21].map((w,i)=><col key={i} style={{width:`${w}%`}} />)}</colgroup>
+            <table className="baseline-table w-full text-left text-xs"><colgroup>{[27,11,13,16,15,18].map((w,i)=><col key={i} style={{width:`${w}%`}} />)}</colgroup>
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[10px] uppercase text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[12.5px] uppercase text-slate-500">
                   <th className="px-3 py-1.5">Method</th>
                   <th className="px-2 py-1.5">VRAM</th>
                   <th className="px-2 py-1.5">Size</th>
@@ -616,7 +629,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                   <th className="px-3 py-1.5">Limitation</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
+              <tbody className="divide-y divide-slate-100 font-mono text-[13.8px]">
                 {BASELINE_TABLE.map((row) => (
                   <tr
                     key={row.method}
@@ -640,24 +653,24 @@ export const Act3Overlays: React.FC<Act3Props> = ({
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="pointer-events-auto rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-studio">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              <div className="font-mono text-[12.5px] font-bold uppercase tracking-widest text-slate-500">
                 TRAINING MEMORY (OUR PIPELINE)
               </div>
               <div className="mt-0.5 font-mono text-4xl text-blue-700 sm:text-5xl">
                 5.5 GB
               </div>
-              <div className="text-[11px] font-medium text-slate-500">
+              <div className="text-[13.8px] font-medium text-slate-500">
                 vs 16–24 GB required by prior methods
               </div>
             </div>
             <div className="pointer-events-auto rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-studio">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              <div className="font-mono text-[12.5px] font-bold uppercase tracking-widest text-slate-500">
                 STOCK WEBAR ASSETS
               </div>
               <div className="mt-0.5 font-mono text-4xl text-blue-700 sm:text-5xl">
                 57–76 MB
               </div>
-              <div className="text-[11px] font-medium text-slate-500">
+              <div className="text-[13.8px] font-medium text-slate-500">
                 Standard PLY · zero custom runtime decoders
               </div>
             </div>
@@ -697,7 +710,7 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                     },
                   }))
                 }
-                className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 font-mono text-[10px] font-bold text-slate-900 shadow transition hover:bg-emerald-500/100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 font-mono text-[12.5px] font-bold text-white shadow transition hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Restore All ON</span>
@@ -730,16 +743,16 @@ export const Act3Overlays: React.FC<Act3Props> = ({
                         {row.intervention}
                       </span>
                       <span
-                        className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`rounded px-2 py-0.5 font-mono text-[12.5px] font-bold ${
                           enabled
-                            ? 'bg-emerald-500/100/20 text-emerald-700'
-                            : 'bg-red-500/100/25 text-red-700'
+                            ? 'bg-emerald-500/15 text-emerald-700'
+                            : 'bg-red-500/15 text-red-700'
                         }`}
                       >
                         {enabled ? row.withFix : row.without}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] leading-snug text-slate-600/75">
+                    <p className="mt-0.5 text-[13.8px] leading-snug text-slate-600/75">
                       {row.detail}
                     </p>
                   </div>

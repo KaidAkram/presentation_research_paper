@@ -10,31 +10,31 @@ The visible research stack is GLOMAP (Global SfM), Compressed PLY (SH-2), and Pl
 
 ## Visual system
 
-All slides and exhibits share alabaster #F8F7F4 / cool ivory #EEF2F7, white cards, #E2E8F0 borders, charcoal #0F172A headings, slate body text, cobalt, warm amber/terracotta, emerald and crimson accents. Local Space Grotesk, Inter and JetBrains Mono are used throughout. KaTeX equations render with ink text and cobalt variables. The navigation dock is 44px high.
+All slides and exhibits share warm stone #DDD4C5, cream #EEE7DC, forest #174B45, terracotta #B65D3A and charcoal #202B2C. Local Space Grotesk, Inter and JetBrains Mono supply heading, body and data typography. Conference text uses approximately 25% larger sizes with responsive layouts. KaTeX supplies mathematical notation, including proof callouts. The floating dock is 50px high.
 
 ## Assets and rendering
 
-Current food GLBs live in `public/models/`; their exact sources and hashes are in `public/models/PROVENANCE.json`:
+Current runtime food assets use the supplied GLBs in public/models. Their filenames, embedded creator/license metadata, optimization steps and hashes are in public/models/LOCAL_ASSETS.json and public/models/ATTRIBUTION.md. Pasta Bowl - Polycam, pizza and the bacon-sandwich model replace the previous culinary illustrations. Panucci's Pizza and Club sandwich pile decorate the menu exhibit. The supplied historical stamp drives Slide 11's slam choreography.
 
-- Pizza: closed variable-height surface reconstructed from a locally captured pizza point cloud; 2048px captured-color atlas, normal/roughness maps and ceramic plate.
-- Pasta uses hollow, ridged rigatoni in a glazed stoneware bowl. The mesh includes a sauce bed, minced ragù, parmesan and basil. Its PBR materials combine authored tube coatings with ingredient swatches from the project texture library.
-- Sandwich: cached Mint CC0 club-sandwich mesh with separate photographic bread, crumb, lettuce and tomato materials, dielectric roughness, normal maps, centered pivot and stoneware plate.
+The web copies use normalized pivots, uniform scale, resized embedded textures and locally decoded Draco compression. The original Downloads files are preserved. Extra Sketchfab download requests were blocked by the Windows socket policy.
 
-Pasta and sandwich are authored models, not photogrammetry scans. The originally named local Dish 1-3 folders were visually checked and contain pizza views; they are not relabeled as pasta/sandwich. External downloads were attempted but blocked by socket restrictions and an unavailable browser URL-policy check. Blender is not installed. Asset export uses the local Python glTF tooling in `tools/build_editorial_food.py`.
+``ModelAsset3D.tsx` uses GLTFLoader through `useGLTF`, shared geometry/textures and cloned per-instance materials. `GaussianDish3D.tsx` loads these GLBs for solid food views and the separate, explicitly illustrative surface-sampled Gaussian datasets for technical demonstrations. The measured research PLY results remain independent from presentation asset file sizes.
 
-`ModelAsset3D.tsx` uses GLTFLoader through `useGLTF`, shared geometry/textures and cloned per-instance materials. `GaussianDish3D.tsx` loads these GLBs for solid food views and the separate, explicitly illustrative surface-sampled Gaussian datasets for technical demonstrations. The measured research PLY results remain independent from presentation asset file sizes.
-
-`BrightStudioEnvironment.tsx` creates a local RoomEnvironment with PMREM reflections; `Scene3D.tsx` adds soft key, fill and rim lighting, contact shadows, ACES exposure 1.1, sRGB output and DPR capped at 2. `StudioPostFX.tsx` supplies restrained emissive-only bloom and tone mapping, with the tested r169 depth-source compatibility fix.
+`BrightStudioEnvironment.tsx` creates a local RoomEnvironment with PMREM reflections; `Scene3D.tsx` adds soft key, fill and rim lighting, contact shadows, ACES exposure 1.1, sRGB output and DPR capped at 1.5. `StudioPostFX.tsx` supplies restrained emissive-only bloom and tone mapping, with the tested r169 depth-source compatibility fix.
 
 ## Physical paper
 
-Paper Pages 1, 4 and 5 are rendered directly from the actual PDF at 2048px wide. The physical curled sheets retain exact IEEE text, authors, figures, tables and page proportions. Materials use roughness 0.85 and the renderer's maximum supported anisotropy. The print shader strengthens neutral ink at reduced page sizes and fades this correction as the camera approaches. Slide 13 uses a stacked Page 5 with a protected margin below the heading. Page 1 floats behind Slide 17's opaque comparison cards.
+Paper Pages 1, 4 and 5 are rendered directly from the actual PDF at 2048px wide. The physical curled sheets retain exact IEEE text, authors, figures, tables and page proportions. Materials use roughness 0.85 and the renderer's maximum supported anisotropy. The print shader strengthens neutral ink at reduced page sizes and fades this correction as the camera approaches. Slide 13 uses a stacked Page 5 with a protected margin below the heading. Slide 17 places Page 1 in a dedicated left-hand area. Clicking its mesh opens a cropped title-and-authors view. A second click or Escape restores the sheet.
 
 Normalized proof targets are in `src/data/paperProofTargets.ts`. Slide 13 explicitly defaults to Table VIII, with Table VII as a separate target. Proof enters only on a presenter click or P, glides in approximately 650ms and exits with P, Escape or an outside click.
 
 ## Controls
 
 ArrowRight / Space: next; ArrowLeft: previous; K: pause/play; G: overview; R: reset camera; F: fullscreen; Escape: close proof/exhibit. Clicking a model opens its exact exhibit. Exhibit orbit is damped, supports scroll/pinch and +/- zoom, and isolates keyboard focus. Camera resets clear orbit inertia and settle using elapsed time.
+
+## Choreography
+
+MasterScenes3D.tsx implements the 14-second reconstruction/disintegration loop, the synchronized 300K stamp slam, decorative props and closing turntable. MathPolish3D.tsx supplies interactive projection, directional radiance, front-to-back alpha blending and training-image/error visuals. Six paper pages remain in a finite shared loader cache to avoid repeated decoding during navigation.
 
 ## Build and validation
 

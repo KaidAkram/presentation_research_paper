@@ -1,3 +1,4 @@
+import { DeploymentReticle3D } from './MasterScenes3D';
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Line, RoundedBox } from '@react-three/drei';
@@ -286,14 +287,14 @@ export const PipelineTrack3D: React.FC<{
             )}
 
             {idx === 5 && (
-              <MobileWebARPhone3D
+              <group><DeploymentReticle3D /><MobileWebARPhone3D
                 position={[0, 0.15, 0]}
                 rotation={[0.05, -0.35, 0]}
                 scale={0.42}
                 dishVariant="sandwich"
                 maxSplats={1000}
                 showBeam={false}
-              />
+              /></group>
             )}
           </group>
         );
@@ -555,9 +556,9 @@ export const ThreeDishTrophies3D: React.FC<{
   const slotRefs = useRef<Array<THREE.Group | null>>([null, null, null]);
 
   const dishes: Array<{ variant: 'pasta' | 'pizza' | 'sandwich'; x: number }> = [
-    { variant: 'pasta', x: -2.5 },
+    { variant: 'pasta', x: -2.25 },
     { variant: 'pizza', x: 0 },
-    { variant: 'sandwich', x: 2.5 },
+    { variant: 'sandwich', x: 2.25 },
   ];
 
   useFrame((_, rawDelta) => {
@@ -569,7 +570,7 @@ export const ThreeDishTrophies3D: React.FC<{
       const selected = activeDish === i;
       const targetY = selected ? 0.18 : 0.0;
       const targetZ = selected ? 0.35 : 0.0;
-      const targetScale = selected ? 1.04 : 0.86;
+      const targetScale = selected ? .96 : .83;
       grp.position.y = THREE.MathUtils.lerp(grp.position.y, targetY, step);
       grp.position.z = THREE.MathUtils.lerp(grp.position.z, targetZ, step);
       const nextS = THREE.MathUtils.lerp(grp.scale.x, targetScale, step);

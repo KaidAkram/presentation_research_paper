@@ -15,7 +15,7 @@ export const TopBanner: React.FC<{
       <div className="min-w-0 max-w-3xl">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest ${
+            className={`rounded px-2 py-0.5 font-mono text-[12.5px] font-bold uppercase tracking-widest ${
               isLight
                 ? 'border border-blue-200 bg-blue-50 text-blue-700'
                 : 'border border-slate-200 bg-slate-50 text-blue-700'
@@ -24,7 +24,7 @@ export const TopBanner: React.FC<{
             {slide.actLabel} · {String(slide.id).padStart(2, '0')}/18
           </span>
           <span
-            className={`font-mono text-[11px] font-medium ${
+            className={`font-mono text-[13.8px] font-medium ${
               isLight ? 'text-slate-500' : 'text-blue-700/80'
             }`}
           >
@@ -32,7 +32,7 @@ export const TopBanner: React.FC<{
           </span>
         </div>
         <h1
-          className={`mt-1 font-display text-2xl leading-none tracking-wide sm:text-3xl lg:text-[38px] ${
+          className={`mt-1 font-display text-2xl leading-none tracking-wide sm:text-3xl lg:text-[47.5px] ${
             isLight ? 'text-slate-900' : 'text-slate-900'
           }`}
         >
@@ -69,7 +69,7 @@ export const TakeawayPill: React.FC<{
 }> = ({ text, dark = true }) => (
   <div className="flex justify-center">
     <div
-      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[11px] font-medium shadow-studio backdrop-blur-xl ${
+      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[13.8px] font-medium shadow-studio backdrop-blur-xl ${
         dark
           ? 'border border-slate-200 bg-white text-slate-900'
           : 'border border-slate-200 bg-white text-slate-900'

@@ -25,6 +25,6 @@ For a Windows checkout with authenticated GitHub CLI and network access, `tools/
 
 ## Assets
 
-Current food GLB sources and SHA-256 hashes are in `public/models/PROVENANCE.json`. Additional model attribution is in `public/assets/models/CREDITS.md`. The actual IEEE PDF and page textures are included. The pasta and sandwich presentation meshes are authored illustrations.
+Current food GLB sources and SHA-256 hashes are in `public/models/PROVENANCE.json`. Additional model attribution is in `public/assets/models/CREDITS.md`. The actual IEEE PDF and page textures are included. The runtime dishes use the supplied Pasta Bowl ? Polycam, pizza and bacon-sandwich GLBs. Full attribution for all six supplied models is in public/models/ATTRIBUTION.md.
 
 Build the production site with `npm run build`. Source files, public assets, dependency lockfile and the two vendored dependency archives are required. Local caches, generated builds, temporary files and verification captures are excluded from Git.

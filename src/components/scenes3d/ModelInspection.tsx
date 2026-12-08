@@ -6,9 +6,9 @@ export type InspectAsset = 'gpu' | 'phone' | 'pizza' | 'pasta' | 'sandwich' | 'm
 export const INSPECTION_INFO: Record<InspectAsset, { title: string; eyebrow: string; description: string }> = {
   gpu: { title: 'Consumer GPU', eyebrow: '01 / TRAINING HARDWARE', description: 'Explore the machined housing, axial fans, copper heatpipes and aluminum fin stack.' },
   phone: { title: 'A menu in your pocket', eyebrow: '03 / MOBILE DELIVERY', description: 'Inspect the titanium frame, glass display and live, dimensional food preview.' },
-  pizza: { title: 'Pizza', eyebrow: '02 / CAPTURED SURFACE', description: 'Explore the crust and toppings reconstructed from the turntable capture.' },
-  pasta: { title: 'Rigatoni al ragù', eyebrow: '02 / AUTHORED FOOD MODEL', description: 'Inspect the ridged pasta, ragù and parmesan in the glazed stoneware bowl.' },
-  sandwich: { title: 'Club sandwich', eyebrow: '02 / AUTHORED FOOD MODEL', description: 'Rotate the sandwich to see the toasted faces, porous crumb and layered fillings.' },
+  pizza: { title: 'Pizza', eyebrow: '02 / SUPPLIED 3D MODEL', description: 'Explore the supplied pizza and its wooden serving board.' },
+  pasta: { title: 'Pasta bowl', eyebrow: '02 / POLYCAM SCAN', description: 'Inspect the scanned pasta, tomatoes and basil in the patterned ceramic bowl.' },
+  sandwich: { title: 'Bacon sandwich', eyebrow: '02 / SUPPLIED 3D SCAN', description: 'Inspect the supplied bacon sandwich model from any angle.' },
   menu: { title: 'The printed menu', eyebrow: '00 / THE STARTING POINT', description: 'An open, bound restaurant menu with curved paper, a cloth cover and brass details.' },
 };
 

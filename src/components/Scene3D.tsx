@@ -1,3 +1,4 @@
+import { publicAsset } from '../publicAsset';
 import React, {
   Component,
   ErrorInfo,
@@ -23,6 +24,7 @@ import { ArrowLeft, RotateCcw, ZoomIn, ZoomOut, Move, X } from 'lucide-react';
 import { InspectAsset, INSPECTION_INFO, ModelInspectionContext } from './scenes3d/ModelInspection';
 import { SlideMeta } from '../data/slides';
 import { getProofTargetsForSlide, ProofTargetSpec } from '../data/paperProofTargets';
+import { ReconstructionLoop3D, StampSlam3D, ClosingTurntable3D, ImportedProp3D } from './scenes3d/MasterScenes3D';
 import { BoldProjection3D, BoldRendering3D } from './scenes3d/MathPolish3D';
 import { BrightStudioEnvironment } from './scenes3d/BrightStudioEnvironment';
 import { StudioPostFX } from './scenes3d/StudioPostFX';
@@ -47,7 +49,6 @@ import {
 } from './scenes3d/StageProps3D';
 import {
   preloadSlideAssets,
-  releaseInactivePaperPages,
 } from './scenes3d/ModelAsset3D';
 import {
   CanvasTimelineDriver,
@@ -139,7 +140,11 @@ function inspectionCamera(asset: InspectAsset, aspect: number): SlideCamSpec {
 function InspectionModel({ asset }: { asset: InspectAsset }) {
   if (asset === 'gpu') return <WorkstationGPU3D rotation={[0.1, -0.25, -0.04]} scale={1.16} />;
   if (asset === 'phone') return <MobileWebARPhone3D rotation={[0.03, -0.2, 0]} scale={1.2} />;
-  if (asset === 'menu') return <PrintedMenu3D position={[0, -0.9, 0]} scale={1.3} />;
+  if (asset === 'menu') return <group>
+    <PrintedMenu3D position={[0,-.9,0]} scale={1.3} />
+    <ImportedProp3D file="panuccis_pizza.glb" position={[-1.8,-.85,.4]} scale={.42} />
+    <ImportedProp3D file="club_sandwich_pile.glb" position={[1.8,-.85,.4]} scale={.42} />
+  </group>;
   return <GaussianDish3D variant={asset} mode="normal" scale={1.5} rotation={[0,asset === 'sandwich' ? -.52 : 0,0]} rotationSpeed={0} />;
 }
 
@@ -433,7 +438,8 @@ const SlideStageContent: React.FC<{
   const clockRef = usePresentationClock();
 
   // Slide 1 & 18: Bookend Cobalt Creation-of-Adam Framing (protected center headline lane!)
-  if (id === 1 || id === 18) {
+  if (id === 18) return <ClosingTurntable3D />;
+  if (id === 1) {
     const t = clockRef.current.slideTime || beatTime;
     const converge = Math.min(1, t / 1.55);
     const ease = 1 - Math.pow(1 - converge, 3);
@@ -504,14 +510,14 @@ const SlideStageContent: React.FC<{
         <GaussianDish3D
           variant="pizza"
           mode="normal"
-          position={[.55, -.83, .2]}
-          scale={0.48}
+          position={[.25, -.72, .2]}
+          scale={0.68}
           maxSplats={2200}
         />
         <MobileWebARPhone3D
-          position={[2.35, -0.05, 0.15]}
+          position={[2.5, -.12, 0.15]}
           rotation={[0.04, -0.44, 0]}
-          scale={0.68}
+          scale={0.61}
           dishVariant="pizza"
           maxSplats={1800}
         />
@@ -523,7 +529,7 @@ const SlideStageContent: React.FC<{
   if (id === 4) {
     const parameter=interactive.hoverPrimitiveParam ?? interactive.activePrimitiveParam;
     const stage=parameter==='mu'?0:parameter==='sigma'?1:interactive.gaussianStage;
-    return <DeconstructionStage3D stage={stage} parameter={parameter} />;
+    return <ReconstructionLoop3D stage={stage} parameter={parameter} />;
   }
   if (id === 5) return <BoldProjection3D />;
   if (id === 6) return <BoldRendering3D step={interactive.mathStep} />;
@@ -549,9 +555,9 @@ const SlideStageContent: React.FC<{
       <group>
         <VramTelemetry3D optimized={uint8On} />
         <WorkstationGPU3D
-          position={[-2.15, 1.03, -0.25]}
+          position={[-3.23, -.7, .5]}
           rotation={[0.24, 0.24, 0]}
-          scale={0.30}
+          scale={0.26}
           oomWarning={!uint8On}
         />
       </group>
@@ -585,7 +591,7 @@ const SlideStageContent: React.FC<{
     const spikeMode: SplatVisualMode =
       (clockRef.current.slideTime || beatTime) > 2.0 ? 'hedgehog' : 'normal';
     return (
-      <group position={[2.25, -0.22, 0.15]}>
+      <group><StampSlam3D /><group position={[2.25, -0.22, 0.15]}>
         <GaussianDish3D
           variant="pasta"
           mode="normal"
@@ -595,7 +601,7 @@ const SlideStageContent: React.FC<{
           rotationSpeed={0.32}
           maxSplats={5500}
         />
-      </group>
+      </group></group>
     );
   }
 
@@ -609,22 +615,10 @@ const SlideStageContent: React.FC<{
     );
   }
 
-  // Slide 13: Proof 3 - Baselines (Real Curled Page 5 + Hand + WebAR Phone on Left)
-  if (id === 13) {
-    return (
-      <group>
-        <InlineBaselinePaper3D position={[-2.15, -0.28, 0.05]} rotation={[-0.03,0.12,0.01]} scale={1.0} />
-        <MobileWebARPhone3D
-          position={[-0.1, -0.92, 0.65]}
-          rotation={[0.04, -0.38, 0.06]}
-          scale={0.44}
-          dishVariant="pasta"
-          maxSplats={1600}
-          showBeam={false}
-        />
-      </group>
-    );
-  }
+  if (id === 13) return <group>
+    <InlineBaselinePaper3D position={[-2.35,.08,.05]} rotation={[-.03,.12,.01]} scale={.82} />
+    {(['pasta','pizza','sandwich'] as const).map((variant,i)=><GaussianDish3D key={variant} variant={variant} mode="mesh" position={[-2.62+i*.78,-1.52,.7]} rotation={[.4,0,0]} scale={.28} rotationSpeed={.06} />)}
+  </group>;
 
   // Slide 14: Systematic Ablation (Live Reactive Pasta Dish + GPU Indicator on Right)
   if (id === 14) {
@@ -705,7 +699,7 @@ const StageLoadingBadge: React.FC = () => {
   if (!active || progress >= 99.5) return null;
   return (
     <div className="pointer-events-none fixed left-1/2 top-4 z-[62] -translate-x-1/2">
-      <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1 font-mono text-[11px] font-medium text-blue-700 shadow-sm">
+      <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1 font-mono text-[13.8px] font-medium text-blue-700 shadow-sm">
         <span className="h-2 w-2 animate-ping rounded-full bg-sky-400" />
         <span>Streaming 3D assets · {Math.round(progress)}%</span>
       </div>
@@ -813,19 +807,11 @@ export const Scene3D: React.FC<Scene3DProps> = ({
 
   const slideIndex = slide.id - 1;
 
-  // Priority-preload current + adjacent assets and keep heavy paper page VRAM residency bounded
+  // Reuse the finite six-page loader cache across navigation and preload neighboring assets.
   useEffect(() => {
     if (!webglActive) return;
     preloadSlideAssets(slideIndex);
 
-    const targets = getProofTargetsForSlide(slide.id);
-    const keepPages: number[] = [];
-    if (slide.id === 13) keepPages.push(5);
-    if (slide.id === 17) keepPages.push(1);
-    for (const t of targets) {
-      if (!keepPages.includes(t.page)) keepPages.push(t.page);
-    }
-    releaseInactivePaperPages(keepPages);
   }, [slideIndex, slide.id, webglActive]);
 
   const proofCamRef = useRef<{
@@ -883,7 +869,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       onErrorDetected={() => setContextLost(true)}
     >
       <ModelInspectionContext.Provider value={{ active: inspection, open: openInspection, hovered, setHovered }}>
-      <div className={`fixed inset-0 ${inspection ? 'z-[70] model-studio' : 'z-[10]'}`} ref={inspectorRef}
+      <div className={`fixed inset-0 ${inspection ? 'z-[70] model-studio' : slide.id===11&&beatTime>=5.35&&beatTime<7.15 ? 'z-[40] pointer-events-none' : 'z-[10]'}`} ref={inspectorRef}
         role={inspection ? 'dialog' : undefined} aria-modal={inspection ? true : undefined} aria-label={inspection ? `${INSPECTION_INFO[inspection].title} model viewer` : undefined}>
         <StageLoadingBadge />
         <Canvas
@@ -978,11 +964,11 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-6 p-5 sm:p-9">
             <div className="max-w-sm">
               <button ref={closeInspectionRef} onClick={() => setInspection(null)} className="studio-button pointer-events-auto mb-7" aria-label="Close model viewer"><ArrowLeft size={15} /> Back to presentation <span className="ml-3 text-slate-900">ESC</span></button>
-              <p className="font-mono text-[10px] tracking-[0.2em] text-blue-700">{INSPECTION_INFO[inspection].eyebrow}</p>
+              <p className="font-mono text-[12.5px] tracking-[0.2em] text-blue-700">{INSPECTION_INFO[inspection].eyebrow}</p>
               <h2 className="mt-2 font-display text-2xl tracking-tight text-slate-900 sm:text-3xl">{INSPECTION_INFO[inspection].title}</h2>
               <p className="mt-3 max-w-[275px] text-xs leading-relaxed text-slate-500">{INSPECTION_INFO[inspection].description}</p>
             </div>
-            <span className="hidden font-mono text-[10px] tracking-widest text-slate-900 sm:block">INTERACTIVE EXHIBIT</span>
+            <span className="hidden font-mono text-[12.5px] tracking-widest text-slate-900 sm:block">INTERACTIVE EXHIBIT</span>
           </div>
           <div className="pointer-events-none absolute inset-x-0 bottom-7 flex flex-col items-center gap-4">
             <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 p-1.5 shadow-2xl">
@@ -991,8 +977,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
               <span className="mx-1 h-5 w-px bg-slate-50" />
               <button className="studio-button" onClick={() => setResetView((v) => v + 1)} aria-label="Reset model view"><RotateCcw size={15} /> Reset view</button>
             </div>
-            <p className="flex items-center gap-2 font-mono text-[10px] text-slate-500"><Move size={12} /> Drag to rotate · Scroll or pinch to zoom · R to reset</p>
-            <p className="text-[10px] text-slate-600">Illustrative presentation asset</p>
+            <p className="flex items-center gap-2 font-mono text-[12.5px] text-slate-500"><Move size={12} /> Drag to rotate · Scroll or pinch to zoom · R to reset</p>
+            <a href={publicAsset('/models/ATTRIBUTION.md')} target="_blank" rel="noreferrer" className="pointer-events-auto text-[12.5px] text-slate-600 underline">3D asset credits</a>
           </div>
         </> : !interactive.proofOpen && !modalOpen && availableModels.length > 0 && createPortal(<div className={`pointer-events-auto fixed right-5 z-[45] sm:right-8 ${slide.id === 3 ? 'top-4' : 'top-[92px]'}`}>
           {modelMenu && <div className="absolute right-0 top-full mt-2 min-w-[195px] rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl">
@@ -1000,7 +986,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           </div>}
           <button onClick={() => setModelMenu((v) => !v)} aria-label="Inspect models" aria-expanded={modelMenu} className="studio-button border border-slate-200 bg-white/95 shadow-lg backdrop-blur-xl"><Move size={13} /> Inspect models {modelMenu ? <X size={12} /> : <span className="text-slate-900">↗</span>}</button>
         </div>, document.body)}
-        {hovered && !inspection && <div className="pointer-events-none absolute bottom-[115px] left-1/2 -translate-x-1/2 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-[11px] text-slate-900 shadow-xl">Click to explore · {INSPECTION_INFO[hovered].title}</div>}
+        {hovered && !inspection && <div className="pointer-events-none absolute bottom-[115px] left-1/2 -translate-x-1/2 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-[13.8px] text-slate-900 shadow-xl">Click to explore · {INSPECTION_INFO[hovered].title}</div>}
       </div>
       </ModelInspectionContext.Provider>
     </WebGLErrorBoundary>

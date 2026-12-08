@@ -31,21 +31,21 @@ export interface ModelAssetSpec {
 export const MODEL_ASSETS: Record<ModelKey, ModelAssetSpec> = {
   dish_pizza: {
     key: 'dish_pizza',
-    url: publicAsset('/models/dish_pizza.glb'),
+    url: publicAsset('/models/pizza.glb'),
     requiredNodes: ['dish_pizza_root', 'plate_root', 'food_root'],
-    note: 'Locally reconstructed captured pizza surface with a 2048px captured-color atlas and ceramic plate',
+    note: 'Supplied pizza GLB by Gurkha, normalized and web optimized',
   },
   dish_pasta: {
     key: 'dish_pasta',
-    url: publicAsset('/models/dish_pasta.glb'),
+    url: publicAsset('/models/pasta_bowl_-_polycam.glb'),
     requiredNodes: ['dish_pasta_root', 'plate_root', 'food_root'],
-    note: 'Authored ingredient-textured PBR rigatoni GLB; see /models/PROVENANCE.json',
+    note: 'Supplied Polycam pasta scan; see /models/LOCAL_ASSETS.json',
   },
   dish_sandwich: {
     key: 'dish_sandwich',
-    url: publicAsset('/models/dish_sandwich.glb'),
+    url: publicAsset('/models/e76432de58f045f2a4384b03bf2e1f6e.glb'),
     requiredNodes: ['dish_sandwich_root', 'plate_root', 'food_root'],
-    note: 'CC0 sandwich mesh retextured with photographic ingredient materials and stoneware plate',
+    note: 'Supplied CC-BY-4.0 bacon sandwich model by seirogan',
   },
   rtx_gpu: {
     key: 'rtx_gpu',

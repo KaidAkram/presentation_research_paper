@@ -113,14 +113,14 @@ export const Act4Overlays: React.FC<Act4Props> = ({
                       <span className="rounded bg-white px-2 py-0.5 font-mono text-xs font-bold text-slate-900">
                         {f.num}
                       </span>
-                      <span className="rounded bg-red-500/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#DC2626]">
-                        {f.stat}
+                      <span className="rounded bg-red-500/10 px-2 py-0.5 font-mono text-[12.5px] font-bold text-[#DC2626]">
+                        {f.num==='03'?<MathTex tex="\operatorname{ecc}(\Sigma_i)>10^3" />:f.stat}
                       </span>
                     </div>
                     <h3 className="mt-1 font-display text-lg tracking-wide text-slate-900">
                       {f.title}
                     </h3>
-                    <ul className="mt-1 space-y-1 text-[11px] leading-snug text-slate-600">
+                    <ul className="mt-1 space-y-1 text-[13.8px] leading-snug text-slate-600">
                       {f.bullets.map((b) => (
                         <li key={b} className="flex items-start gap-1.5">
                           <AlertOctagon className="mt-0.5 h-3 w-3 shrink-0 text-[#DC2626]" />
@@ -129,12 +129,12 @@ export const Act4Overlays: React.FC<Act4Props> = ({
                       ))}
                     </ul>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-900">
+                  <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-500/10 px-2.5 py-1 text-[13.8px] font-semibold text-emerald-900">
                     <span>
                       <CheckCircle2 className="mr-1 inline h-3.5 w-3.5 text-emerald-600" />
                       {f.remedy}
                     </span>
-                    {'tex' in f && f.tex && <MathTex tex={f.tex} className="text-[10px]" />}
+                    {'tex' in f && f.tex && <MathTex tex={f.tex} className="text-[12.5px]" />}
                   </div>
                 </button>
               );
@@ -183,7 +183,7 @@ export const Act4Overlays: React.FC<Act4Props> = ({
         <h2>Guaranteed Within Evaluated Regime</h2>
         <div className="mt-6 space-y-5">
           <div><h3 className="mb-1 font-semibold text-slate-900">Condition</h3><p>The same benchmark dataset, released pipeline, capture protocol, and hyperparameter configuration.</p>
-          <a className="pointer-events-auto mt-3 inline-block break-all font-mono text-[11px] text-blue-700 underline decoration-blue-200 underline-offset-4" href={PAPER_META.repo} target="_blank" rel="noreferrer">github.com/KaidAkram/WebAR-Menu-Pipeline</a></div>
+          <a className="pointer-events-auto mt-3 inline-block break-all font-mono text-[13.8px] text-blue-700 underline decoration-blue-200 underline-offset-4" href={PAPER_META.repo} target="_blank" rel="noreferrer">github.com/KaidAkram/WebAR-Menu-Pipeline</a></div>
           <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4"><h3 className="mb-1 font-semibold text-emerald-900">Outcome</h3><p>Reproducibly converges within the 8 GB VRAM envelope (<strong>5.5 GB peak</strong>), a <strong>sub-80 MB SH-2 PLY footprint</strong>, and the reported photometric bounds.</p></div>
         </div>
       </section>
@@ -206,16 +206,19 @@ export const Act4Overlays: React.FC<Act4Props> = ({
     { val:'31.4–34.3 dB', label:'Reconstruction PSNR', sub:'SSIM 0.924–0.961' }
   ];
   return <div className="flex h-full flex-col justify-between pb-[76px] pt-5">
-    <div className="text-center"><span className="editorial-kicker">ISNIB 2026 / From Capture to Mobile WebAR</span><p className="mt-1 text-xs text-slate-500">{PAPER_META.authors}</p></div>
-    <div className="mx-auto mt-auto w-full max-w-5xl space-y-5">
-      <div className="grid grid-cols-4 gap-3">{kpis.map(k=><div className="rounded-2xl border border-slate-200 bg-white px-3 py-4 text-center shadow-studio" key={k.label}>
-        <div className="font-mono text-[clamp(18px,2.1vw,31px)] font-semibold tracking-tight text-blue-700">{k.val}</div>
-        <div className="mt-2 text-[11px] font-semibold text-slate-900">{k.label}</div><div className="mt-1 text-[9px] text-slate-500">{k.sub}</div>
-      </div>)}</div>
-      <div className="text-center"><a href={PAPER_META.repo} target="_blank" rel="noreferrer" className="pointer-events-auto font-mono text-xs text-blue-700 underline decoration-blue-200 underline-offset-4">github.com/KaidAkram/WebAR-Menu-Pipeline</a>
-        <div className="mt-3 font-display text-2xl text-slate-900">Thank You — Questions &amp; Discussion</div>
-      </div>
+    <div><div className="editorial-kicker">ISNIB 2026 / From Capture to Mobile WebAR</div>
+      <h1 className="max-w-5xl font-display text-slate-900">{slide.title}</h1>
+      <p className="mt-2 text-base text-slate-600">A resource-aware recipe for mobile photorealism</p>
+    </div>
+    <div className="closing-metrics">{kpis.map(k=><section className="editorial-card" key={k.label}>
+      <strong className="block font-mono font-semibold tracking-tight text-[#174b45]">{k.val}</strong>
+      <div className="mt-3 text-base font-semibold text-slate-900">{k.label}</div>
+      <div className="mt-2 text-sm text-slate-600">{k.sub}</div>
+    </section>)}</div>
+    <div className="closing-bottom">
+      <div className="closing-pipeline">GLOMAP → 8 GB 3DGS → SH-2 PLY → Mobile WebAR</div>
+      <a href={PAPER_META.repo} target="_blank" rel="noreferrer" className="pointer-events-auto font-mono text-sm text-[#174b45] underline underline-offset-4">github.com/KaidAkram/WebAR-Menu-Pipeline</a>
+      <div className="font-display text-3xl text-slate-900">Thank You — Questions &amp; Discussion</div>
     </div>
   </div>;
 };
-

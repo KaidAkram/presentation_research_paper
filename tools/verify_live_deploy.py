@@ -18,11 +18,15 @@ REP_SLIDES = [1, 5, 6, 9, 11, 12, 13, 15, 17, 18]
 
 
 def wait_streaming(page: Page, settle_ms: int = 1200) -> None:
-    deadline = time.time() + 18.0
+    deadline = time.time() + 45.0
     while time.time() < deadline:
         if page.locator("text=Streaming 3D assets").count() == 0:
             break
-        page.wait_for_timeout(150)
+        page.wait_for_timeout(200)
+    try:
+        page.evaluate("() => document.fonts.ready")
+    except Exception:
+        pass
     page.wait_for_timeout(settle_ms)
 
 
@@ -115,10 +119,42 @@ def verify_url(target_url: str, out_dir: Path, report_file: Path) -> int:
             dbg = page.evaluate("() => window.__PRESENTATION_DEBUG__ || {}")
             if dbg.get("slideId") == s_id:
                 reachable_slides.append(s_id)
+            if s_id == 10:
+                shot10 = out_dir / "slide_10.png"
+                page.screenshot(path=str(shot10), timeout=60000)
+                rep_shots[10] = str(shot10)
             if s_id in REP_SLIDES:
                 shot = out_dir / f"slide_{s_id:02d}.png"
-                page.screenshot(path=str(shot))
+                page.screenshot(path=str(shot), timeout=60000)
                 rep_shots[s_id] = str(shot)
+            print(f"[verify] Slide {s_id:02d}/18 ok (loaded={len(asset_urls)})", flush=True)
+
+        # Verify Slide 10 Stage 2 card does not horizontally overflow its container
+        jump_slide(page, 10)
+        wait_streaming(page, settle_ms=600)
+        s10_no_overflow = page.evaluate("""() => {
+            const box = [...document.querySelectorAll('span')].find(el => el.textContent?.includes('STAGE 2'))?.closest('.rounded-2xl');
+            if (!box) return false;
+            const r = box.getBoundingClientRect();
+            const katex = box.querySelector('.katex');
+            if (!katex) return false;
+            const kr = katex.getBoundingClientRect();
+            return kr.right <= r.right + 1 && kr.left >= r.left - 1;
+        }""")
+
+        # Verify Slide 17 interactive Paper Title & Authors inspect toggle + Escape
+        jump_slide(page, 17)
+        wait_streaming(page, settle_ms=700)
+        page.get_by_role("button", name="Click paper to inspect title & authors").click()
+        page.wait_for_timeout(700)
+        s17_zoomed = page.evaluate("() => !!window.__PAPER_INSPECT_DEBUG__?.zoomed")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(500)
+        s17_restored = page.evaluate("() => !window.__PAPER_INSPECT_DEBUG__?.zoomed")
+
+        # Check attribution file resolves under subpath
+        attr_url = f"{parsed_base.scheme}://{parsed_base.netloc}{expected_prefix}models/ATTRIBUTION.md"
+        attr_status = page.request.get(attr_url, timeout=30000).status
 
         # 2. Test clickable GPU exhibit on Slide 1 (click canvas hit target + fallback menu check)
         jump_slide(page, 1)
@@ -175,23 +211,27 @@ def verify_url(target_url: str, out_dir: Path, report_file: Path) -> int:
         pdf_full_url = target_url.rstrip("/") + "/" + pdf_href.lstrip("/").replace(expected_prefix.lstrip("/"), "", 1)
         if pdf_href and pdf_href.startswith("/"):
             pdf_full_url = f"{parsed_base.scheme}://{parsed_base.netloc}{pdf_href}"
-        pdf_resp = page.request.get(pdf_full_url)
+        pdf_resp = page.request.get(pdf_full_url, timeout=60000)
         pdf_status = pdf_resp.status
 
-        # Switch to Table VII tab separately
-        table7_btn = page.locator("[role='dialog'] button:has-text('Table VII')").first
+        # Switch to Table VII tab separately (exact match avoids matching Table VIII prefix!)
+        table7_btn = page.get_by_role("button", name="Table VII Evolution", exact=True)
         table7_btn.click()
-        wait_streaming(page, settle_ms=1000)
+        wait_streaming(page, settle_ms=1100)
         after_t7_text = page.locator("[role='dialog']").inner_text()
-        table7_switched = "TABLE VII" in after_t7_text.upper()
-        page.screenshot(path=str(out_dir / "proof_s13_table7.png"))
+        table7_switched = "TABLE VII — PIPELINE EVOLUTION" in after_t7_text.upper()
+        page.screenshot(path=str(out_dir / "proof_s13_table7.png"), timeout=60000)
 
         # Open 2D Reader briefly to verify paper PNG loads cleanly too
         page.get_by_role("button", name="2D Reader").click()
-        page.wait_for_timeout(500)
-        reader_img_ok = page.evaluate(
-            "() => { const img = document.querySelector(\"[role='dialog'] img\"); return !!(img && img.complete && img.naturalWidth > 100); }"
-        )
+        try:
+            page.wait_for_function(
+                "() => { const img = document.querySelector(\"[role='dialog'] img\"); return !!(img && img.complete && img.naturalWidth > 100); }",
+                timeout=15000,
+            )
+            reader_img_ok = True
+        except Exception:
+            reader_img_ok = False
         page.get_by_role("button", name="Back to 3D Proof").click()
         page.wait_for_timeout(200)
 
@@ -216,11 +256,11 @@ def verify_url(target_url: str, out_dir: Path, report_file: Path) -> int:
     checks = {
         "dracoJsLoaded": any("/decoders/draco/draco_wasm_wrapper.js" in p or "/decoders/draco/draco_decoder.js" in p for p in loaded_paths),
         "dracoWasmLoaded": any("/decoders/draco/draco_decoder.wasm" in p for p in loaded_paths),
-        "foodGlbsLoaded": all(any(f"/models/dish_{d}.glb" in p for p in loaded_paths) for d in ("pizza", "pasta", "sandwich")),
+        "foodGlbsLoaded": all(any(m in p for p in loaded_paths) for m in ("/models/pizza.glb", "/models/pasta_bowl_-_polycam.glb", "/models/e76432de58f045f2a4384b03bf2e1f6e.glb")),
         "splatBinsLoaded": all(any(f"/assets/splats/dish_{d}.splatbin" in p for p in loaded_paths) for d in ("pizza", "pasta", "sandwich")),
-        "texturesLoaded": any("/assets/textures/pizza-albedo.png" in p for p in loaded_paths),
+        "texturesLoaded": any("/assets/textures/pizza-albedo.png" in p for p in loaded_paths) and any("/assets/textures/dish-reference-pasta.jpg" in p for p in loaded_paths),
         "fontsLoaded": any(p.endswith(".woff2") for p in loaded_paths),
-        "paperImgsLoaded": any("/assets/paper/page_5.png" in p for p in loaded_paths),
+        "paperImgsLoaded": any("/assets/paper/page_5.png" in p for p in loaded_paths) and any("/assets/paper/title-authors.png" in p for p in loaded_paths),
         "allAssetsHaveExpectedPrefix": all(p.startswith(expected_prefix) for p in loaded_paths if p != expected_prefix.rstrip("/")),
     }
 
@@ -245,6 +285,9 @@ def verify_url(target_url: str, out_dir: Path, report_file: Path) -> int:
             "readerImgOk": reader_img_ok,
             "closed": proof_closed_ok,
         },
+        "slide10NoMathOverflow": s10_no_overflow,
+        "slide17PaperInspect": {"zoomed": s17_zoomed, "restored": s17_restored},
+        "attributionStatus": attr_status,
         "subpathAssetChecks": checks,
         "loadedAssetCount": len(asset_urls),
         "consoleErrors": console_errors,
@@ -261,6 +304,9 @@ def verify_url(target_url: str, out_dir: Path, report_file: Path) -> int:
         len(reachable_slides) == 18
         and gpu_opened and gpu_closed
         and pizza_opened and pizza_closed
+        and s10_no_overflow
+        and s17_zoomed and s17_restored
+        and attr_status == 200
         and proof_open_ok and default_is_table8 and table7_switched and proof_closed_ok
         and pdf_status == 200 and reader_img_ok
         and all(checks.values())

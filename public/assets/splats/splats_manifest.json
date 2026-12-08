@@ -27,7 +27,7 @@
       "surfaceCount": 5500,
       "haloCount": 380,
       "floatsPerSplat": 16,
-      "surfaceArea": 7.8681,
+      "surfaceArea": 12.7083,
       "bytes": 376320
     },
     "pasta": {
@@ -37,7 +37,7 @@
       "surfaceCount": 5500,
       "haloCount": 380,
       "floatsPerSplat": 16,
-      "surfaceArea": 17.7236,
+      "surfaceArea": 20.1745,
       "bytes": 376320
     },
     "sandwich": {
@@ -47,7 +47,7 @@
       "surfaceCount": 5500,
       "haloCount": 380,
       "floatsPerSplat": 16,
-      "surfaceArea": 8.9233,
+      "surfaceArea": 3.3538,
       "bytes": 376320
     }
   }

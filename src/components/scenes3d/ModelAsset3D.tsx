@@ -38,18 +38,6 @@ export function preloadSlideAssets(slideIndex: number): void {
   }
 }
 
-/** Evicts inactive high-DPI paper page textures from GLTF cache so VRAM stays bounded. */
-export function releaseInactivePaperPages(keepPages: number[]): void {
-  const keepSet = new Set(keepPages.map((p) => `paper_page_${p}` as ModelKey));
-  for (let p = 1; p <= 6; p++) {
-    const key = `paper_page_${p}` as ModelKey;
-    if (!keepSet.has(key) && preloadedKeys.has(key)) {
-      preloadedKeys.delete(key);
-      useGLTF.clear(MODEL_ASSETS[key].url);
-    }
-  }
-}
-
 export class AssetErrorBoundary extends Component<
   { fallback?: ReactNode; assetLabel?: string; children: ReactNode },
   { error: Error | null }

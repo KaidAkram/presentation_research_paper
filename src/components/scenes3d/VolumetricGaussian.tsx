@@ -4,6 +4,7 @@ import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import { usePresentationClock } from './PresentationTimeline';
 import type { BakedSplatDataset } from './GaussianSplatMaterial';
+import { MathTex } from '../MathTex';
 export type PrimitiveParam = 'all' | 'mu' | 'sigma' | 'alpha' | 'sh';
 
 const vertex = `varying vec3 vLocal; void main(){vLocal=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -41,7 +42,7 @@ export function VolumetricGaussian({ parameter='all', axes=true, spin=true, colo
   return <group ref={root} name="exploded-volumetric-gaussian">
     <mesh ref={mesh} material={material}><sphereGeometry args={[1,40,28]} /></mesh>
     {axes&&<group rotation={spin?[.25,0,.28]:[0,0,0]}>
-      {[[[.85,0,0],[-.85,0,0],'#2563eb','e₁'],[[0,.55,0],[0,-.55,0],'#059669','e₂'],[[0,0,.62],[0,0,-.62],'#64748b','e₃']].map((a,i)=><group key={i}><Line points={[a[0] as [number,number,number],a[1] as [number,number,number]]} color={a[2] as string} lineWidth={1} transparent opacity={.75} /><Html position={a[0] as [number,number,number]} center style={{pointerEvents:'none'}}><span className="rounded bg-white/95 px-1 font-mono text-[10px] text-slate-800">{a[3] as string}</span></Html></group>)}
+      {[[[.85,0,0],[-.85,0,0],'#2563eb'],[[0,.55,0],[0,-.55,0],'#059669'],[[0,0,.62],[0,0,-.62],'#64748b']].map((a,i)=><group key={i}><Line points={[a[0] as [number,number,number],a[1] as [number,number,number]]} color={a[2] as string} lineWidth={1} transparent opacity={.75} /><Html position={a[0] as [number,number,number]} center style={{pointerEvents:'none'}}><MathTex tex={String.raw`\mathbf e_{${i+1}}`} className="rounded bg-white/95 px-1 text-sm text-slate-800" /></Html></group>)}
     </group>}
   </group>;
 }

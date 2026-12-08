@@ -34,7 +34,7 @@ export const Act1Overlays: React.FC<Act1Props> = ({
     return (
       <div className="flex h-full flex-col justify-between pb-[68px] pt-5">
         <div className="flex justify-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-4 py-1 text-[11px] font-medium text-slate-600 backdrop-blur-xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-4 py-1 text-[13.8px] font-medium text-slate-600 backdrop-blur-xl">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>{PAPER_META.venue}</span>
           </div>
@@ -44,7 +44,7 @@ export const Act1Overlays: React.FC<Act1Props> = ({
           <p className="mt-1 text-xs font-medium text-slate-600/95 sm:text-sm">
             {PAPER_META.authors} · {PAPER_META.affiliation}
           </p>
-          <p className="mt-1.5 font-mono text-[10px] uppercase tracking-widest text-blue-700/80">
+          <p className="mt-1.5 font-mono text-[12.5px] uppercase tracking-widest text-blue-700/80">
             Click a model to explore · Space / → next · K pause · R reset
           </p>
         </div>
@@ -109,7 +109,7 @@ export const Act1Overlays: React.FC<Act1Props> = ({
                       <ArrowRight className="hidden h-4 w-4 text-blue-700/70 md:block" />
                     )}
                   </div>
-                  <p className="mt-2 text-xs font-medium leading-relaxed text-slate-600 sm:text-[13px]">
+                  <p className="mt-2 text-xs font-medium leading-relaxed text-slate-600 sm:text-[16.2px]">
                     {c.text}
                   </p>
                 </div>
@@ -191,7 +191,7 @@ export const Act1Overlays: React.FC<Act1Props> = ({
                       {p.label}
                     </span>
                   </div>
-                  <div className="space-y-1.5 p-2.5 text-[11px]">
+                  <div className="space-y-1.5 p-2.5 text-[13.8px]">
                     <div className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-600">
                       {p.refVal}
                     </div>
@@ -256,7 +256,7 @@ export const Act1Overlays: React.FC<Act1Props> = ({
 
       <div className="my-auto ml-auto w-full max-w-[560px] space-y-2">
         <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1">
-          {(['Sparse points','Covariance volumes','Gaussian splats'] as const).map((label,i)=><button key={label} aria-pressed={interactive.gaussianStage===i} onClick={()=>setInteractive(prev=>({...prev,gaussianStage:i as 0|1|2,activePrimitiveParam:'all'}))} className={`rounded-lg px-2 py-2 font-mono text-[9px] transition ${interactive.gaussianStage===i?'bg-blue-500/15 text-blue-700':'text-slate-500 hover:text-slate-700'}`}>0{i+1} / {label}</button>)}
+          {(['Sparse points','Covariance volumes','Gaussian splats'] as const).map((label,i)=><button key={label} aria-pressed={interactive.gaussianStage===i} onClick={()=>setInteractive(prev=>({...prev,gaussianStage:i as 0|1|2,activePrimitiveParam:'all'}))} className={`rounded-lg px-2 py-2 font-mono text-[11.2px] transition ${interactive.gaussianStage===i?'bg-blue-500/15 text-blue-700':'text-slate-500 hover:text-slate-700'}`}>0{i+1} / {label}</button>)}
         </div>
         {/* Formula Banner */}
         <div className="pointer-events-auto rounded-2xl border border-blue-400/30 bg-white p-3.5 shadow-studio backdrop-blur-xl">
@@ -265,7 +265,7 @@ export const Act1Overlays: React.FC<Act1Props> = ({
               GAUSSIAN PRIMITIVE
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700">
+              <span className="inline-flex items-center gap-1 rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 font-mono text-[12.5px] font-semibold text-sky-700">
                 <Sparkles className="h-3 w-3 text-sky-700" />
                 {morphLabel}
               </span>
@@ -274,7 +274,7 @@ export const Act1Overlays: React.FC<Act1Props> = ({
                 onClick={() =>
                   setInteractive((prev) => ({ ...prev, activePrimitiveParam: 'all' }))
                 }
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 font-mono text-[10px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 font-mono text-[12.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                   interactive.activePrimitiveParam === 'all'
                     ? 'bg-blue-600 text-slate-900'
                     : 'bg-slate-50 text-blue-700 hover:bg-slate-50'
@@ -324,10 +324,10 @@ export const Act1Overlays: React.FC<Act1Props> = ({
                       <Icon className="h-3.5 w-3.5 text-sky-700" />
                       <span>{p.label}</span>
                     </div>
-                    <p className="text-[11px] text-slate-500">{p.desc}</p>
+                    <p className="text-[13.8px] text-slate-500">{p.desc}</p>
                   </div>
                 </div>
-                <span className="shrink-0 font-mono text-[10px] uppercase text-sky-700">
+                <span className="shrink-0 font-mono text-[12.5px] uppercase text-sky-700">
                   {active ? 'Inspecting 3D' : 'Inspect'}
                 </span>
               </button>

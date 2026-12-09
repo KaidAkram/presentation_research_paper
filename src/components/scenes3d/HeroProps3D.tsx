@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { SceneActivity } from './SceneActivity';
+import { useSceneFrame as useFrame } from './SceneActivity';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import { PerspectiveCamera, RenderTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { GaussianDish3D, DishVariant, SplatVisualMode } from './GaussianDish3D';
@@ -48,7 +50,8 @@ export const MobileWebARPhone3D: React.FC<{
   maxSplats = 2200,
 }) => {
   const screen = useMemo(() => makeRestaurantScreen(dishVariant), [dishVariant]);
-  useEffect(() => () => screen.dispose(), [screen]);
+  const [previewReady,setPreviewReady]=useState(false);
+  const markPreviewReady=useCallback(()=>setPreviewReady(true),[]);
   const handlePhoneReady = useMemo(() => (nodes: NodeMap) => {
     nodes.screen?.traverse((object) => {
       if (!(object as THREE.Mesh).isMesh) return;
@@ -69,18 +72,18 @@ export const MobileWebARPhone3D: React.FC<{
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <Inspectable3D asset="phone">
-        <ModelAsset3D modelKey="webar_smartphone" cloneMaterials onReady={handlePhoneReady} castShadow receiveShadow />
+        <ModelAsset3D modelKey="webar_smartphone" cloneMaterials prepareMaterials={handlePhoneReady} castShadow receiveShadow />
         {/* Render the live preview into the glass surface. It stays inside the
             screen at every inspection angle and never intersects the chassis. */}
         <mesh position={[0, 0.13, 0.064]}>
           <planeGeometry args={[0.91, 1.0]} />
           <meshBasicMaterial transparent toneMapped={false}>
-            <RenderTexture attach="map" width={384} height={422} samples={2} compute={() => false}>
+            <RenderTexture attach="map" width={256} height={282} samples={0} frames={previewReady?1:Infinity} compute={() => false}>
               <PerspectiveCamera makeDefault manual aspect={0.91} fov={39} position={[0, 2.9, 3.9]} onUpdate={(c) => c.lookAt(0, 0.15, 0)} />
               <ambientLight intensity={1.8} />
               <directionalLight position={[3, 5, 4]} intensity={2.2} />
-              <GaussianDish3D variant={dishVariant} mode={dishMode} shDegree={shDegree}
-                scale={1.15} rotationSpeed={0.075} maxSplats={maxSplats} showPlate inspectable={false} />
+              <SceneActivity active={!previewReady}><GaussianDish3D variant={dishVariant} mode={dishMode} shDegree={shDegree}
+                scale={1.15} rotationSpeed={0.075} maxSplats={maxSplats} showPlate inspectable={false} onSolidReady={markPreviewReady} /></SceneActivity>
             </RenderTexture>
           </meshBasicMaterial>
         </mesh>

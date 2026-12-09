@@ -1,26 +1,39 @@
-import { useEffect } from 'react';
-import { useThree } from '@react-three/fiber';
-import { PMREMGenerator } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { useLayoutEffect } from 'react';
+import { useLoader, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { publicAsset } from '../../publicAsset';
 
-/** Prefilter studio reflections once per renderer. */
+/** Prefiltered RoomEnvironment, baked offline: no startup convolution passes. */
+class StudioEnvironmentLoader extends THREE.Loader<THREE.DataTexture> {
+  load(url:string,onLoad:(texture:THREE.DataTexture)=>void,_onProgress?:unknown,onError?:(error:unknown)=>void) {
+    this.manager.itemStart(url);
+    Promise.all([
+      fetch(url).then(response=>{if(!response.ok)throw new Error('Studio environment '+response.status);return response.blob();})
+        .then(blob=>new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
+      fetch(url.replace('.dat','.json')).then(response=>response.json() as Promise<{width:number;height:number}>),
+    ]).then(([pixels,size])=>{
+      const texture=new THREE.DataTexture(new Uint16Array(pixels),size.width,size.height,THREE.RGBAFormat,THREE.HalfFloatType);
+      texture.mapping=THREE.CubeUVReflectionMapping;
+      texture.colorSpace=THREE.LinearSRGBColorSpace;
+      texture.minFilter=texture.magFilter=THREE.LinearFilter;
+      texture.generateMipmaps=false;texture.needsUpdate=true;
+      onLoad(texture);this.manager.itemEnd(url);
+    }).catch(error=>{onError?.(error);this.manager.itemError(url);this.manager.itemEnd(url);});
+  }
+}
+
 export function BrightStudioEnvironment() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const room = new RoomEnvironment();
-    const generator = new PMREMGenerator(gl);
-    const target = generator.fromScene(room, 0.04);
-    generator.dispose();
-    room.dispose();
+  const { scene } = useThree();
+  const texture=useLoader(StudioEnvironmentLoader,publicAsset('/assets/textures/studio/room-pmrem.dat'));
+  useLayoutEffect(() => {
     const previousEnvironment = scene.environment;
     const previousIntensity = scene.environmentIntensity;
-    scene.environment = target.texture;
+    scene.environment = texture;
     scene.environmentIntensity = 0.65;
     return () => {
       scene.environment = previousEnvironment;
       scene.environmentIntensity = previousIntensity;
-      target.dispose();
     };
-  }, [gl, scene]);
+  }, [scene, texture]);
   return null;
 }

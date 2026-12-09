@@ -1,6 +1,9 @@
+import { Line } from './StableLine';
+import { SceneActivity } from './SceneActivity';
+import { useSceneFrame as useFrame, SceneHtml as Html } from './SceneActivity';
 import { useEffect, useMemo, useRef } from 'react';
-import { Html, Line, RoundedBox, useTexture } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { RoundedBox, useTexture } from '@react-three/drei';
+
 import * as THREE from 'three';
 import { MathTex } from '../MathTex';
 import { publicAsset } from '../../publicAsset';
@@ -65,7 +68,7 @@ export function BoldRendering3D({step}:{step:1|2|3}){
   const marker=useRef<THREE.Group>(null),arrow=useRef<THREE.Group>(null),light=useRef<THREE.PointLight>(null);
   const transmittance=useRef<THREE.Mesh>(null),accumulator=useRef<THREE.Mesh>(null);
   const curve=useRef<SVGPathElement>(null),loss=useRef<HTMLSpanElement>(null);
-  const reference=useTexture(publicAsset('/assets/textures/dish-reference-pasta.jpg'));
+  const reference=useTexture(publicAsset('/assets/textures/dish-reference-pasta.webp'));
   useEffect(()=>{reference.colorSpace=THREE.SRGBColorSpace;reference.anisotropy=8;reference.needsUpdate=true;},[reference]);
   const direction=useMemo(()=>new THREE.Vector3(),[]);
   const splatMaterials=useMemo(()=>['#b65d3a','#d19b38','#148a7b','#2868a3'].map(c=>new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:gaussian,uniforms:{tint:{value:new THREE.Color(c)}},transparent:true,depthWrite:false,side:THREE.DoubleSide})),[]);
@@ -125,4 +128,10 @@ export function BoldRendering3D({step}:{step:1|2|3}){
       </div></Html>
     </group>}
   </group>;
+}
+
+export function PersistentMathMechanics({step}:{step:1|2|3}){
+  return <>{([1,2,3] as const).map(value=><SceneActivity key={value} active={step===value}>
+    <group visible={step===value} userData={{warmVariant:true}}><BoldRendering3D step={value} /></group>
+  </SceneActivity>)}</>;
 }

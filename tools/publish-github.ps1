@@ -45,6 +45,19 @@ Invoke-Checked gh @("repo", "clone", $Repository, $checkout)
 & robocopy $projectRoot $checkout /E /XD .git node_modules dist artifacts tmp memory __pycache__ .agents .codex .aws .gemini /XF *.log *.tsbuildinfo *.pyc .env .env.* /NFL /NDL /NJH /NJS
 if ($LASTEXITCODE -ge 8) { throw "Project copy failed (robocopy exit $LASTEXITCODE)." }
 
+# Remove files deleted locally inside synced project directories while leaving .git and root remote metadata intact.
+foreach ($syncDir in @("src", "public", "docs", "tools", "vendor")) {
+    $destSub = Join-Path $checkout $syncDir
+    if (Test-Path $destSub) {
+        Get-ChildItem -Path $destSub -Recurse -File | ForEach-Object {
+            $rel = $_.FullName.Substring($checkout.Length).TrimStart('\', '/')
+            if (-not (Test-Path (Join-Path $projectRoot $rel))) {
+                Remove-Item -Force $_.FullName
+            }
+        }
+    }
+}
+
 $identity = & gh api user | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw "Could not read the authenticated GitHub user." }
 

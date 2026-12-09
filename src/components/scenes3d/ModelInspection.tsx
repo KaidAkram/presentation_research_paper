@@ -1,6 +1,8 @@
+import { useSceneFrame as useFrame } from './SceneActivity';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { ThreeEvent, useFrame } from '@react-three/fiber';
+import { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useSceneActive } from './SceneActivity';
 
 export type InspectAsset = 'gpu' | 'phone' | 'pizza' | 'pasta' | 'sandwich' | 'menu';
 export const INSPECTION_INFO: Record<InspectAsset, { title: string; eyebrow: string; description: string }> = {
@@ -22,19 +24,21 @@ export const ModelInspectionContext = createContext<{
 /** Click selects an object; an orbit gesture never accidentally opens the viewer. */
 export function Inspectable3D({ asset, children, enabled = true }: { asset: InspectAsset; children: React.ReactNode; enabled?: boolean }) {
   const inspection = useContext(ModelInspectionContext);
+  const active=useSceneActive();
   const [hover, setHover] = useState(false);
   const group = useRef<THREE.Group>(null);
   useEffect(() => () => { document.body.style.cursor = ''; }, []);
   useFrame((_, dt) => {
     group.current?.scale.setScalar(THREE.MathUtils.damp(group.current.scale.x, hover ? 1.025 : 1, 12, Math.min(dt, 0.05)));
   });
-  if (inspection.active || !enabled) return <>{children}</>;
+  const interactive=active&&!inspection.active&&enabled;
   const leave = () => { setHover(false); inspection.setHovered(null); document.body.style.cursor = ''; };
   return (
     <group ref={group} name={`exhibit-hit-${asset}`} userData={{ exhibitId: asset }}
-      onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHover(true); inspection.setHovered(asset); document.body.style.cursor = 'pointer'; }}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => { if(!interactive)return;e.stopPropagation(); setHover(true); inspection.setHovered(asset); document.body.style.cursor = 'pointer'; }}
       onPointerOut={leave}
       onClick={(e: ThreeEvent<MouseEvent>) => {
+        if(!interactive)return;
         if (e.delta > 5) return;
         e.stopPropagation(); leave(); inspection.open(asset);
       }}>

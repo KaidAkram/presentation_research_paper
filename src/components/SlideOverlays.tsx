@@ -11,9 +11,6 @@ interface SlideOverlaysProps {
   beatTime: number;
   interactive: PresentationInteractiveState;
   setInteractive: React.Dispatch<React.SetStateAction<PresentationInteractiveState>>;
-  pipelineStagePinned: boolean;
-  onSelectPipelineStage: (stageIdx: number) => void;
-  onTogglePipelineAuto: () => void;
   activeDishPinned: boolean;
   onSelectDish: (dishIdx: number) => void;
   onToggleDishAuto: () => void;
@@ -25,9 +22,6 @@ export const SlideOverlays: React.FC<SlideOverlaysProps> = ({
   beatTime,
   interactive,
   setInteractive,
-  pipelineStagePinned,
-  onSelectPipelineStage,
-  onTogglePipelineAuto,
   activeDishPinned,
   onSelectDish,
   onToggleDishAuto,
@@ -50,9 +44,6 @@ export const SlideOverlays: React.FC<SlideOverlaysProps> = ({
             beatTime={beatTime}
             interactive={interactive}
             setInteractive={setInteractive}
-            pipelineStagePinned={pipelineStagePinned}
-            onSelectPipelineStage={onSelectPipelineStage}
-            onTogglePipelineAuto={onTogglePipelineAuto}
             onOpenProof={onOpenProof}
           />
         )}

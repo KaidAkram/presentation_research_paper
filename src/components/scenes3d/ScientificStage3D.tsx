@@ -1,6 +1,8 @@
+import { Line } from './StableLine';
+import { useSceneFrame as useFrame, SceneHtml as Html } from './SceneActivity';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Html, Line, RoundedBox, useTexture } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { RoundedBox, useTexture } from '@react-three/drei';
+
 import * as THREE from 'three';
 import { GaussianDish3D } from './GaussianDish3D';
 import { VolumetricGaussian, PrimitiveParam } from './VolumetricGaussian';

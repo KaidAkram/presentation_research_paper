@@ -1,12 +1,12 @@
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/600.css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/600.css';
-@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';
 @import 'katex/dist/katex.min.css';
 
 @tailwind base;
@@ -235,6 +235,44 @@ canvas[data-r3f-stage] { touch-action: none; }
 .transfer-grid .mt-6 {margin-top:14px;}
 .transfer-grid .space-y-5>*+* {margin-top:14px;}
 .fade-slide-up {animation-duration:.4s;animation-timing-function:cubic-bezier(.22,1,.36,1);}
+/* Editorial cards and the dock are opaque: backdrop capture adds no visible detail. */
+.slide-overlay .bg-white,.studio-dock,.glass-panel,.bg-studio-glass {backdrop-filter:none;-webkit-backdrop-filter:none;}
+
+/* Floating pipeline: an open 3D stage, with a single editorial caption. */
+.pipeline-header {animation:pipeline-header-in .4s cubic-bezier(.22,1,.36,1) both;}
+.pipeline-header>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;}
+.pipeline-header>div>div:first-child{max-width:100%;}
+.pipeline-header>div>div:last-child{flex-wrap:nowrap;align-self:start;}
+.pipeline-header h1{max-width:100%;}
+.pipeline-reveal-subtitle {position:absolute;top:123px;left:0;right:0;text-align:center;font-size:clamp(16px,1.45vw,23px);font-weight:500;animation:pipeline-subtitle 1.55s both;}
+.pipeline-chevron {pointer-events:auto;position:absolute;top:47%;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:1px solid #bdb5a8;background:rgba(238,231,220,.88);color:#174b45;box-shadow:0 6px 18px #202b2c0a;transition:background .2s,transform .2s;z-index:3;}
+.pipeline-chevron:hover{background:#f4eee4;transform:scale(1.07);}
+.pipeline-chevron:focus-visible{outline:3px solid #348d7a;outline-offset:4px;}
+.pipeline-chevron-left{left:2px;}.pipeline-chevron-right{right:2px;}
+.pipeline-caption {position:absolute;left:0;right:0;bottom:98px;height:143px;text-align:center;transition:opacity .2s;}
+.pipeline-step-line{display:flex;justify-content:center;align-items:center;gap:18px;height:34px;}
+.pipeline-step-pill{display:inline-flex;gap:9px;align-items:center;padding:6px 13px;border:1px solid #98b5a7;border-radius:100px;background:#e1e9df;color:#174b45;font:500 13px 'JetBrains Mono',monospace;}
+.pipeline-step-pill strong{font-weight:600;}.pipeline-step-pill>span{opacity:.6;}
+.pipeline-progress{display:flex;align-items:center;gap:7px;pointer-events:auto;}
+.pipeline-progress button{width:7px;height:7px;border-radius:8px;background:#a6b2a6;transition:width .25s,background .25s;position:relative;}
+.pipeline-progress button::after{content:'';position:absolute;inset:-9px -3px;}
+.pipeline-progress button.active{width:25px;background:#174b45;}
+.pipeline-caption-stack{position:relative;height:110px;margin-top:9px;}
+.pipeline-copy{position:absolute;inset:0;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none;}
+.pipeline-copy.active{opacity:1;transform:translateY(0);}
+.pipeline-copy h2{font:600 clamp(25px,2.75vw,43px)/1.2 'Space Grotesk',sans-serif;letter-spacing:-.035em;color:#202b2c;}
+.pipeline-copy p{margin:12px auto 0;font-size:clamp(13px,1.28vw,20px);line-height:1.5;white-space:nowrap;letter-spacing:-.02em;}
+.pipeline-exiting .pipeline-caption{opacity:0;}
+.pipeline-entering .pipeline-caption{animation:pipeline-caption-in .4s 1.1s both;}
+.capture-evidence-zone{position:absolute;top:145px;bottom:124px;right:0;width:min(46%,595px);display:flex;flex-direction:column;justify-content:center;gap:10px;}
+.capture-evidence-zone>div{flex-shrink:0;}
+.pipeline-capture-preview{position:absolute;inset:0;pointer-events:none;animation:pipeline-capture-in .35s .75s cubic-bezier(.22,1,.36,1) both;}
+@keyframes pipeline-header-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pipeline-subtitle{0%,22%{opacity:0;transform:translateY(5px)}38%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}
+@keyframes pipeline-capture-in{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pipeline-caption-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.pipeline-chevron{width:44px;height:44px}.pipeline-caption{bottom:88px;height:128px}.pipeline-copy p{font-size:12px}.pipeline-copy h2{font-size:28px}.pipeline-header>div>div:last-child button{font-size:14px;padding:7px 9px}.capture-evidence-zone{width:49%;top:155px;bottom:112px;gap:8px}}
+@media(prefers-reduced-motion:reduce){.pipeline-header,.pipeline-reveal-subtitle,.pipeline-capture-preview{animation-duration:.01ms;animation-delay:0ms}.pipeline-copy{transition-duration:.01ms}}
 @media(max-width:1100px){.transfer-grid{width:59%;gap:10px}.transfer-grid .editorial-card{padding:14px}.transfer-grid p{font-size:11px}}
 
 /* Conference typography and final-slide composition. */

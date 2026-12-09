@@ -1,7 +1,9 @@
+import { Line } from './StableLine';
+import { useSceneFrame as useFrame } from './SceneActivity';
 import { DeploymentReticle3D } from './MasterScenes3D';
-import React, { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Line, RoundedBox } from '@react-three/drei';
+import React, { useEffect, useMemo, useRef } from 'react';
+
+import { RoundedBox, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { GaussianDish3D } from './GaussianDish3D';
 import { MobileWebARPhone3D, WorkstationGPU3D } from './HeroProps3D';
@@ -306,10 +308,27 @@ export const PipelineTrack3D: React.FC<{
 export const Turntable300Ring3D: React.FC<{
   position?: [number, number, number];
   scale?: number;
-}> = ({ position = [-2.15, -0.62, 0], scale = 0.86 }) => {
+  continuous?:boolean;
+  meshOpacityRef?:React.MutableRefObject<number>;
+  orbitOpacityRef?:React.MutableRefObject<number>;
+}> = ({ position = [-2.15, -0.62, 0], scale = 0.86, continuous=false,meshOpacityRef,orbitOpacityRef }) => {
   const clockRef = usePresentationClock();
   const platterRef = useRef<THREE.Object3D | null>(null);
   const camRingRef = useRef<THREE.Group>(null);
+  const pointsRef=useRef<THREE.Points>(null);
+  const orbitMaterials=useRef<Array<{material:THREE.Material;base:number}>>([]);
+  const {active:assetsLoading}=useProgress();
+  useEffect(()=>{
+    if(!orbitOpacityRef)return;
+    const timer=window.setTimeout(()=>{
+      const materials=new Set<THREE.Material>();
+      camRingRef.current?.traverse(object=>{const m=(object as THREE.Mesh).material;for(const material of !m?[]:Array.isArray(m)?m:[m])materials.add(material);});
+      orbitMaterials.current=[...materials].map(material=>{
+        if(material.userData.orbitBaseOpacity===undefined)material.userData.orbitBaseOpacity=material.userData.pipelineBaseOpacity??material.opacity;
+        return {material,base:material.userData.orbitBaseOpacity as number};
+      });
+    },0);return()=>window.clearTimeout(timer);
+  },[assetsLoading,orbitOpacityRef]);
   const lastReplayGenRef = useRef<number>(clockRef.current.replayGen);
 
   const sparseCapture = useMemo(() => {
@@ -347,13 +366,18 @@ export const Turntable300Ring3D: React.FC<{
       if (camRingRef.current) camRingRef.current.rotation.y = 0;
     }
 
-    const t = clockRef.current.slideTime;
+    const t = continuous?clockRef.current.totalTime:clockRef.current.slideTime;
     // Rotate turntable platter around Y per documented node contract
     if (platterRef.current) {
       platterRef.current.rotation.y = t * 0.45;
     }
     if (camRingRef.current) {
       camRingRef.current.rotation.y = -t * 0.12;
+      if(orbitOpacityRef)camRingRef.current.visible=orbitOpacityRef.current>.001;
+    }
+    if(orbitOpacityRef){
+      for(const {material,base} of orbitMaterials.current)material.opacity=base*orbitOpacityRef.current*(meshOpacityRef?.current??1);
+      if(pointsRef.current){pointsRef.current.visible=orbitOpacityRef.current>.001;(pointsRef.current.material as THREE.PointsMaterial).opacity=.6*orbitOpacityRef.current*(meshOpacityRef?.current??1);}
     }
   });
 
@@ -361,19 +385,21 @@ export const Turntable300Ring3D: React.FC<{
     <group position={position} scale={scale}>
       <ModelAsset3D
         modelKey="turntable_studio_rig"
+        cloneMaterials={!!meshOpacityRef}
         onReady={handleRigReady}
         castShadow
         receiveShadow
       />
       <mesh position={[0,.235,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.12,.009,8,128]} /><meshStandardMaterial color="#3b82f6" emissive="#3b82f6" emissiveIntensity={.65} roughness={.3} /></mesh>
-      <points><bufferGeometry><bufferAttribute attach="attributes-position" array={sparseCapture} count={360} itemSize={3} /></bufferGeometry><pointsMaterial color="#739fc7" size={.009} sizeAttenuation transparent opacity={.6} depthWrite={false} /></points>
+      <points ref={pointsRef}><bufferGeometry><bufferAttribute attach="attributes-position" array={sparseCapture} count={360} itemSize={3} /></bufferGeometry><pointsMaterial color="#739fc7" size={.009} sizeAttenuation transparent opacity={.6} depthWrite={false} /></points>
 
       {/* Dish seated accurately on brushed platter top (platter y=0.22 + 0.062 = 0.282) */}
       <GaussianDish3D
         variant="sandwich"
         mode="mesh"
         scale={0.78}
-        rotationSpeed={0.45}
+        rotationSpeed={continuous?0:0.45}
+        meshOpacityRef={meshOpacityRef}
         position={[0, 0.282, 0]}
       />
 
@@ -382,7 +408,7 @@ export const Turntable300Ring3D: React.FC<{
         {sampleCameras.map((c, idx) => (
           <group key={idx} position={[c.x, c.y, c.z]} rotation={[0, c.yaw, 0]}>
             <group rotation={[0.28, 0, 0]}>
-              <ModelAsset3D modelKey="camera_mini" scale={0.75} castShadow />
+              <ModelAsset3D modelKey="camera_mini" cloneMaterials={!!meshOpacityRef} scale={0.75} castShadow />
             </group>
             <Line
               points={[

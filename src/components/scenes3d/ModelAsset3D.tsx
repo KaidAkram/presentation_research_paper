@@ -10,18 +10,17 @@ import {
   ModelKey,
 } from '../../data/modelManifest';
 import { SLIDES } from '../../data/slides';
+import { useSceneActive } from './SceneActivity';
 
 export type NodeMap = Record<string, THREE.Object3D>;
 
 const preloadedKeys = new Set<ModelKey>();
 useGLTF.setDecoderPath(publicAsset('/decoders/draco/'));
-useGLTF.preload(MODEL_ASSETS.pointer_hand.url);
+
 
 /** Priority-preloads required assets for active + adjacent slides without eagerly decoding all 6 heavy page images. */
 export function preloadSlideAssets(slideIndex: number): void {
-  const indices = [slideIndex, slideIndex + 1, slideIndex - 1].filter(
-    (i) => i >= 0 && i < SLIDES.length
-  );
+  const indices = [slideIndex];
   for (const idx of indices) {
     const slide = SLIDES[idx];
     for (const key of getModelsForSlide(slide.id)) {
@@ -77,6 +76,8 @@ interface ModelAsset3DProps {
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
   onReady?: (nodes: NodeMap, root: THREE.Object3D) => void;
+  /** Pure material preparation before the model's first draw. */
+  prepareMaterials?: (nodes: NodeMap, root: THREE.Object3D) => void;
   fallback?: ReactNode;
   children?: ReactNode;
 }
@@ -90,10 +91,12 @@ const LoadedModelInner: React.FC<ModelAsset3DProps> = ({
   rotation = [0, 0, 0],
   scale = 1,
   onReady,
+  prepareMaterials,
   children,
 }) => {
   const spec = MODEL_ASSETS[modelKey];
   const gltf = useGLTF(spec.url);
+  const active=useSceneActive();
   const gl = useThree((s)=>s.gl);
   const ownedMaterialsRef = useRef<THREE.Material[]>([]);
 
@@ -163,11 +166,24 @@ const LoadedModelInner: React.FC<ModelAsset3DProps> = ({
       }
     }
 
+    prepareMaterials?.(map,cloned);
     return { instance: cloned, nodesMap: map, clonedMats };
-  }, [gltf.scene, spec.url, spec.requiredNodes, spec.pagedPaperTexture, cloneMaterials, castShadow, receiveShadow,gl]);
+  }, [gltf.scene, spec.url, spec.requiredNodes, spec.pagedPaperTexture, cloneMaterials, castShadow, receiveShadow,gl,prepareMaterials]);
 
   useEffect(() => {
     onReady?.(nodesMap, instance);
+  }, [nodesMap,instance,onReady]);
+
+  useEffect(()=>{
+    instance.traverse(object=>{
+      const mesh=object as THREE.Mesh;
+      if(!mesh.isMesh)return;
+      if(!mesh.userData.stageRaycast)mesh.userData.stageRaycast=mesh.raycast;
+      mesh.raycast=active?mesh.userData.stageRaycast:()=>{};
+    });
+  },[instance,active]);
+
+  useEffect(() => {
     const mats: THREE.Material[] = [];
     if (cloneMaterials) {
       instance.traverse((obj) => {
@@ -187,7 +203,7 @@ const LoadedModelInner: React.FC<ModelAsset3DProps> = ({
       }
       ownedMaterialsRef.current = [];
     };
-  }, [instance, nodesMap, cloneMaterials, onReady]);
+  }, [instance, cloneMaterials]);
 
   return (
     <group position={position} rotation={rotation} scale={scale}>

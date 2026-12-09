@@ -1,5 +1,5 @@
 import { publicAsset } from '../../publicAsset';
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { RoundedBox, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { surfaceMap, surfaceRelief } from './StudioMaterials';
@@ -27,10 +27,10 @@ function printedPage(photo: HTMLImageElement, right: boolean) {
   const shadow = x.createLinearGradient(right ? 0 : 1200,0,right ? 120 : 1080,0); shadow.addColorStop(0,'rgba(28,21,13,.22)');shadow.addColorStop(1,'rgba(28,21,13,0)');x.fillStyle=shadow;x.fillRect(0,0,1200,1656);
   const map = new THREE.CanvasTexture(c); map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;return map;
 }
+let menuResources: {page:THREE.PlaneGeometry;left:THREE.CanvasTexture;right:THREE.CanvasTexture}|undefined;
 export function LuxuryMenu3D() {
-  const photo=useTexture(publicAsset('/assets/textures/pizza-albedo.png'));
-  const r=useMemo(()=>({page:pageGeometry(),left:printedPage(photo.image,false),right:printedPage(photo.image,true)}),[photo]);
-  useEffect(()=>()=>Object.values(r).forEach(x=>x.dispose()),[r]);
+  const photo=useTexture(publicAsset('/assets/textures/menu-pizza.webp'));
+  const r=useMemo(()=>menuResources??=( {page:pageGeometry(),left:printedPage(photo.image,false),right:printedPage(photo.image,true)} ),[photo]);
   return <group rotation={[-.15,0,0]} name="luxury-printed-menu">
     {[-1,1].map((side)=><group key={side} position={[side*.5,.74,0]} rotation={[0,side*.045,0]}>
       <RoundedBox args={[.99,1.4,.065]} radius={.025} castShadow><meshStandardMaterial color="#16201e" roughness={.85} {...surfaceRelief('linen')} /></RoundedBox>

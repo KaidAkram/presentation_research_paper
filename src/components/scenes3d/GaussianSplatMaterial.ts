@@ -18,6 +18,7 @@ export function loadBakedSplatDataset(url: string): Promise<BakedSplatDataset> {
   const existing = datasetCache.get(url);
   if (existing) return existing;
 
+  THREE.DefaultLoadingManager.itemStart(url);
   const p = fetch(url)
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status} fetching splat binary ${url}`);
@@ -48,7 +49,8 @@ export function loadBakedSplatDataset(url: string): Promise<BakedSplatDataset> {
         data,
         boundingSphereRadius: maxR + 1.2, // includes halo, spikes, and ballooning expansion bounds
       };
-    });
+    }).catch(error=>{THREE.DefaultLoadingManager.itemError(url);throw error;})
+    .finally(()=>THREE.DefaultLoadingManager.itemEnd(url));
 
   datasetCache.set(url, p);
   return p;

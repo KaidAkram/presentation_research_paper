@@ -16,9 +16,9 @@ export const PresentationHUD: React.FC<PresentationHUDProps> = (p) => (
       </div>
       <span className="h-4 w-px bg-slate-50" />
       <div className="flex items-center gap-0.5">
-        <button className="dock-button" aria-label="Previous slide" title="Previous slide (←)" onClick={p.onPrev} disabled={p.currentIndex === 0}><ChevronLeft size={16} /></button>
+        <button className="dock-button" aria-label={p.currentSlide.id===7?"Previous pipeline stage":"Previous slide"} title="Previous slide (←)" onClick={p.onPrev} disabled={p.currentIndex === 0}><ChevronLeft size={16} /></button>
         <button className="dock-button" aria-label={p.isPlaying ? 'Pause animation' : 'Play animation'} title="Play / Pause (K)" onClick={p.onTogglePlay}>{p.isPlaying ? <Pause size={14} /> : <Play size={14} />}</button>
-        <button className="dock-button" aria-label="Next slide" title="Next slide (→ / Space)" onClick={p.onNext} disabled={p.currentIndex === 17}><ChevronRight size={16} /></button>
+        <button className="dock-button" aria-label={p.currentSlide.id===7?"Next pipeline stage":"Next slide"} title="Next slide (→ / Space)" onClick={p.onNext} disabled={p.currentIndex === 17}><ChevronRight size={16} /></button>
       </div>
       <span className="hidden px-2 font-mono text-[12.5px] tabular-nums text-slate-500 sm:block">{String(Math.floor(p.elapsedSec / 60)).padStart(2, '0')}:{String(Math.floor(p.elapsedSec % 60)).padStart(2, '0')}</span>
       <div className="hidden items-center gap-[5px] px-2 md:flex">

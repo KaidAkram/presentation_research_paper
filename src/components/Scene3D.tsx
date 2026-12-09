@@ -11,9 +11,8 @@ import React, {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, events, useFrame, useThree } from '@react-three/fiber';
 import {
-  ContactShadows,
   Shadow,
   OrbitControls,
   useProgress,
@@ -25,9 +24,11 @@ import { InspectAsset, INSPECTION_INFO, ModelInspectionContext } from './scenes3
 import { SlideMeta } from '../data/slides';
 import { getProofTargetsForSlide, ProofTargetSpec } from '../data/paperProofTargets';
 import { ReconstructionLoop3D, StampSlam3D, ClosingTurntable3D, ImportedProp3D } from './scenes3d/MasterScenes3D';
-import { BoldProjection3D, BoldRendering3D } from './scenes3d/MathPolish3D';
+import { BoldProjection3D, PersistentMathMechanics } from './scenes3d/MathPolish3D';
 import { BrightStudioEnvironment } from './scenes3d/BrightStudioEnvironment';
-import { StudioPostFX } from './scenes3d/StudioPostFX';
+import { PipelineCarousel3D, MathPipelineHandoff, PipelineHandoffCore } from './scenes3d/PipelineCarousel3D';
+import { PersistentStages } from './scenes3d/PersistentStages';
+import { SceneActivity, useSceneFrame } from './scenes3d/SceneActivity';
 import { DeconstructionStage3D, OpticalTestbench3D, ProjectionStage3D, RenderingMechanics3D, ResearchPaperBackdrop3D, VramTelemetry3D } from './scenes3d/ScientificStage3D';
 import { GaussianDish3D, SplatVisualMode } from './scenes3d/GaussianDish3D';
 import { FallbackStage25D } from './scenes3d/FallbackStage25D';
@@ -41,7 +42,6 @@ import {
 import {
   AlphaCompositingRay3D,
   EllipsoidProjectionCone3D,
-  PipelineTrack3D,
   SphericalHarmonicsLobes3D,
   ThreeDishTrophies3D,
   Turntable300Ring3D,
@@ -85,7 +85,6 @@ interface Scene3DProps {
   interactive: PresentationInteractiveState;
   modalOpen: boolean;
   cameraResetGen?: number;
-  pipelinePinned?: boolean;
   onCloseProof?: () => void;
   onProofSettled: (settled: boolean) => void;
   onWebGLStatusChange?: (active: boolean) => void;
@@ -106,7 +105,7 @@ function getBaseSlideCameraSpec(slideId: number): SlideCamSpec {
     case 3:
       return { pos: [0, 1.38, 7.15], target: [0, -0.32, 0] };
     case 7:
-      return { pos: [0, 0.45, 6.65], target: [0, 0.25, 0] };
+      return { pos: [0, 1.12, 6.6], target: [-0.25, -0.1, 0] };
     case 8:
       return { pos: [0, 1.12, 6.6], target: [-0.25, -0.1, 0] };
     case 12:
@@ -155,13 +154,12 @@ const UnifiedCameraAndTelemetry: React.FC<{
   modalOpen: boolean;
   inspection: InspectAsset | null;
   resetView: number;
-  pipelineFocus: number | null;
   zoomRequest: { direction: number; serial: number };
   proofCamRef: React.MutableRefObject<{
     position: THREE.Vector3;
     lookAt: THREE.Vector3;
   }>;
-}> = ({ slideId, proofOpen, modalOpen, proofCamRef, inspection, resetView, zoomRequest, pipelineFocus }) => {
+}> = ({ slideId, proofOpen, modalOpen, proofCamRef, inspection, resetView, zoomRequest }) => {
   const { camera, gl, scene, size } = useThree();
   const aspect = size.width / Math.max(1, size.height);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -179,6 +177,7 @@ const UnifiedCameraAndTelemetry: React.FC<{
   const currentLookAt = useMemo(() => new THREE.Vector3(0, 0, 0), []);
 
   // Rolling WebGL frame-time sampler exposed cleanly for runtime verification without React overhead
+  const debugTick=useRef(0);
   const frameStatsRef = useRef<{
     samplesMs: number[];
     lastTickMs: number;
@@ -227,15 +226,6 @@ const UnifiedCameraAndTelemetry: React.FC<{
   }, [slideId, proofOpen, modalOpen, desiredPos, desiredTarget, inspection, resetView, aspect, camera]);
 
   useEffect(() => {
-    if (slideId !== 7 || pipelineFocus === null || inspection || proofOpen) return;
-    const x = (-4.7 + pipelineFocus * 1.88) * .78;
-    desiredPos.set(x*.7,1.2,5.8*Math.max(1,1.75/aspect));
-    desiredTarget.set(x*.7,.72,0);
-    cameraOwnerRef.current='choreography'; flyRemainingRef.current=.4;
-    flightStartedAt.current = performance.now();
-  },[pipelineFocus,slideId,inspection,proofOpen,desiredPos,desiredTarget,aspect]);
-
-  useEffect(() => {
     if (!inspection || !zoomRequest.serial) return;
     const controls = controlsRef.current;
     if (!controls) return;
@@ -253,6 +243,9 @@ const UnifiedCameraAndTelemetry: React.FC<{
     arr.push(dtMs);
     if (arr.length > 240) arr.shift();
 
+    const prior=(window as unknown as Record<string,any>).__PRESENTATION_DEBUG__;
+    if(!prior||prior.slideId!==slideId||prior.inspection!==inspection||prior.proofOpen!==proofOpen||nowMs-debugTick.current>100){
+      debugTick.current=nowMs;
     // Update window telemetry helper
     (window as unknown as Record<string, unknown>).__PRESENTATION_DEBUG__ = {
       renderer: 'webgl',
@@ -272,6 +265,7 @@ const UnifiedCameraAndTelemetry: React.FC<{
       triangles: gl.info.render.triangles,
       geometries: gl.info.memory.geometries,
       textures: gl.info.memory.textures,
+      getPrograms:()=>gl.info.programs?.map(program=>({id:program.id,name:program.name,key:(program as unknown as {cacheKey:string}).cacheKey})),
       frameSamplesCount: arr.length,
       frameSamplesMs: arr.slice(),
       resetPerfSamples: () => {
@@ -279,7 +273,11 @@ const UnifiedCameraAndTelemetry: React.FC<{
       },
       sceneChildrenCount: scene.children.length,
       getPaperBounds: () => {
-        const paper=scene.getObjectByName('paper_page_5');if(!paper)return null;
+        const paper=scene.getObjectsByProperty('name','paper_page_5').find(object=>{
+          for(let parent:THREE.Object3D|null=object;parent;parent=parent.parent)if(!parent.visible)return false;
+          return true;
+        });
+        if(!paper)return null;
         scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(paper),corners:THREE.Vector3[]=[];
         for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])corners.push(new THREE.Vector3(x,y,z).project(camera));
         const xs=corners.map(p=>(p.x*.5+.5)*size.width),ys=corners.map(p=>(-.5*p.y+.5)*size.height);
@@ -291,6 +289,7 @@ const UnifiedCameraAndTelemetry: React.FC<{
         scene.updateMatrixWorld(true);
         scene.traverse((o) => {
           if (!o.name.startsWith('exhibit-hit-')) return;
+          for(let parent:THREE.Object3D|null=o;parent;parent=parent.parent)if(!parent.visible)return;
           const box = new THREE.Box3().makeEmpty();
           o.traverse((child) => {
             if (!(child as THREE.Mesh).isMesh || child.userData.pickable === false || child.userData.pickProxy) return;
@@ -309,6 +308,8 @@ const UnifiedCameraAndTelemetry: React.FC<{
         }); return targets;
       },
     };
+
+    }
 
     const dt = Math.min(rawDelta, 0.05);
 
@@ -429,6 +430,29 @@ const UnifiedCameraAndTelemetry: React.FC<{
   );
 };
 
+function OpeningStage3D(){
+  const left=useRef<THREE.Group>(null),right=useRef<THREE.Group>(null),clock=usePresentationClock();
+  useSceneFrame(()=>{
+    const t=Math.min(1,clock.current.slideTime/1.55),ease=1-Math.pow(1-t,3);
+    if(left.current)left.current.position.x=THREE.MathUtils.lerp(-3.35,-2.95,ease);
+    if(right.current)right.current.position.x=THREE.MathUtils.lerp(3.35,3.05,ease);
+  });
+  return <group>
+    <group ref={left} position={[-3.35,0,0]}><WorkstationGPU3D position={[0,.05,.35]} rotation={[.12,.22,-.08]} scale={.68} /></group>
+    <group ref={right} position={[3.35,0,0]}><MobileWebARPhone3D position={[0,.04,.35]} rotation={[.035,-.2,.045]} scale={.98} dishVariant="pizza" maxSplats={2200} /></group>
+  </group>;
+}
+
+const visibleEvents:typeof events=(state)=>({
+  ...events(state),
+  filter:(intersections)=>intersections.filter(hit=>{
+    for(let object:THREE.Object3D|null=hit.object;object;object=object.parent){
+      if(!object.visible&&!(object===hit.object&&object.userData.pickProxy))return false;
+    }
+    return true;
+  }),
+});
+
 const SlideStageContent: React.FC<{
   slide: SlideMeta;
   beatTime: number;
@@ -439,31 +463,7 @@ const SlideStageContent: React.FC<{
 
   // Slide 1 & 18: Bookend Cobalt Creation-of-Adam Framing (protected center headline lane!)
   if (id === 18) return <ClosingTurntable3D />;
-  if (id === 1) {
-    const t = clockRef.current.slideTime || beatTime;
-    const converge = Math.min(1, t / 1.55);
-    const ease = 1 - Math.pow(1 - converge, 3);
-    // Keep hardware inside outer thirds so center giant display type remains completely unoccluded!
-    const leftX = THREE.MathUtils.lerp(-3.35, -2.95, ease);
-    const rightX = THREE.MathUtils.lerp(3.35, 3.05, ease);
-
-    return (
-      <group>
-        <WorkstationGPU3D
-          position={[leftX, 0.05, 0.35]}
-          rotation={[0.12, 0.22, -0.08]}
-          scale={0.68}
-        />
-        <MobileWebARPhone3D
-          position={[rightX, 0.04, 0.35]}
-          rotation={[0.035, -0.2, 0.045]}
-          scale={0.98}
-          dishVariant={id === 1 ? 'pizza' : 'sandwich'}
-          maxSplats={2200}
-        />
-      </group>
-    );
-  }
+  if (id === 1) return <OpeningStage3D />;
 
   // Slide 2: Printed Menu -> Reconstructed Pizza on Studio Plinth -> WebAR Smartphone
   if (id === 2) {
@@ -532,21 +532,11 @@ const SlideStageContent: React.FC<{
     return <ReconstructionLoop3D stage={stage} parameter={parameter} />;
   }
   if (id === 5) return <BoldProjection3D />;
-  if (id === 6) return <BoldRendering3D step={interactive.mathStep} />;
+  if (id === 6) return <MathPipelineHandoff><PersistentMathMechanics step={interactive.mathStep} /></MathPipelineHandoff>;
 
-  // Slide 7: One Pipeline, Six Technical Stages (Elevated Track cleanly in Upper Band!)
-  if (id === 7) {
-    return (
-      <group position={[0, 1.52, -0.35]} scale={0.78}>
-        <PipelineTrack3D activeStage={interactive.pipelineStage} />
-      </group>
-    );
-  }
-
-  // Slide 8: Controlled Capture + GLOMAP 300/300
-  if (id === 8) {
-    return <Turntable300Ring3D position={[-2.15, -0.58, 0]} scale={0.84} />;
-  }
+  // A single acquisition rig remains mounted across the carousel and capture slide.
+  if (id === 7) return <PipelineCarousel3D />;
+  if (id === 8) return null;
 
   // Slide 9: 8 GB GPU VRAM Budget
   if (id === 9) {
@@ -694,9 +684,9 @@ const SlideStageContent: React.FC<{
   return null;
 };
 
-const StageLoadingBadge: React.FC = () => {
+const StageLoadingBadge: React.FC<{visible:boolean;force:boolean}> = ({visible,force}) => {
   const { active, progress } = useProgress();
-  if (!active || progress >= 99.5) return null;
+  if (!visible || (!active && !force)) return null;
   return (
     <div className="pointer-events-none fixed left-1/2 top-4 z-[62] -translate-x-1/2">
       <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1 font-mono text-[13.8px] font-medium text-blue-700 shadow-sm">
@@ -708,21 +698,7 @@ const StageLoadingBadge: React.FC = () => {
 };
 
 function isWebGLAvailable(): boolean {
-  try {
-    if (
-      typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('fallback2d') === '1'
-    ) {
-      return false;
-    }
-    const canvas = document.createElement('canvas');
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext('webgl2') || canvas.getContext('webgl'))
-    );
-  } catch {
-    return false;
-  }
+  return typeof window!=='undefined'&&('WebGL2RenderingContext' in window||'WebGLRenderingContext' in window);
 }
 
 class WebGLErrorBoundary extends Component<
@@ -754,7 +730,6 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   interactive,
   modalOpen,
   cameraResetGen = 0,
-  pipelinePinned = false,
   onCloseProof,
   onProofSettled,
   onWebGLStatusChange,
@@ -765,6 +740,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   const [inspection, setInspection] = useState<InspectAsset | null>(null);
   const [hovered, setHovered] = useState<InspectAsset | null>(null);
   const [modelMenu, setModelMenu] = useState(false);
+  const [stageLoading,setStageLoading]=useState(false);
   const [resetView, setResetView] = useState(0);
   const [zoomRequest, setZoomRequest] = useState({ direction: 0, serial: 0 });
   const closeInspectionRef = useRef<HTMLButtonElement>(null);
@@ -795,11 +771,12 @@ export const Scene3D: React.FC<Scene3DProps> = ({
 
   const availableModels: InspectAsset[] = slide.id === 1 || slide.id === 18 ? ['gpu', 'phone']
     : slide.id === 2 ? ['menu', 'pizza', 'phone']
-    : slide.id === 7 ? ['gpu', 'phone', 'sandwich']
+    : slide.id === 7 ? ['gpu', 'phone', 'pizza', 'sandwich']
     : slide.id === 12 ? ['pizza', 'pasta', 'sandwich']
     : slide.id === 3 ? ['gpu', 'pizza', 'phone'] : [];
 
   const webglActive = webglInitial && !contextLost;
+  const inspectionContext=useMemo(()=>({active:inspection,open:openInspection,hovered,setHovered}),[inspection,openInspection,hovered]);
 
   useEffect(() => {
     onWebGLStatusChange?.(webglActive);
@@ -834,6 +811,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       gl.toneMapping = THREE.ACESFilmicToneMapping;
       gl.toneMappingExposure = 1.1;
       gl.outputColorSpace = THREE.SRGBColorSpace;
+      gl.debug.checkShaderErrors = import.meta.env.DEV;
       gl.shadowMap.type = THREE.PCFSoftShadowMap;
       const canvas = gl.domElement;
       canvas.dataset.r3fStage = 'true';
@@ -868,12 +846,13 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       fallback={fallback}
       onErrorDetected={() => setContextLost(true)}
     >
-      <ModelInspectionContext.Provider value={{ active: inspection, open: openInspection, hovered, setHovered }}>
+      <ModelInspectionContext.Provider value={inspectionContext}>
       <div className={`fixed inset-0 ${inspection ? 'z-[70] model-studio' : slide.id===11&&beatTime>=5.35&&beatTime<7.15 ? 'z-[40] pointer-events-none' : 'z-[10]'}`} ref={inspectorRef}
         role={inspection ? 'dialog' : undefined} aria-modal={inspection ? true : undefined} aria-label={inspection ? `${INSPECTION_INFO[inspection].title} model viewer` : undefined}>
-        <StageLoadingBadge />
+        <StageLoadingBadge visible={stageLoading||!!inspection||interactive.proofOpen} force={stageLoading} />
         <Canvas
-          shadows
+          shadows={false}
+          events={visibleEvents}
           dpr={[1, 1.5]}
           camera={{ position: [0, 0.3, 6.2], fov: 42, near: 0.1, far: 60 }}
           gl={{
@@ -885,6 +864,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           onPointerMissed={() => { if (interactive.proofOpen) onCloseProof?.(); }}
         >
           <CanvasTimelineDriver />
+          <PipelineHandoffCore />
 
           {/* Calibrated 3-point + Rim Studio Lighting Rig */}
           <ambientLight intensity={.24} />
@@ -892,7 +872,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
             position={[4.5, 6.5, 5.2]}
             intensity={interactive.proofOpen ? .8 : 1.45}
             color="#fff2e3"
-            castShadow
+            castShadow={false}
             shadow-mapSize-width={1024}
             shadow-mapSize-height={1024}
             shadow-camera-near={1}
@@ -921,44 +901,22 @@ export const Scene3D: React.FC<Scene3DProps> = ({
             proofCamRef={proofCamRef}
             inspection={inspection}
             resetView={resetView + cameraResetGen}
-            pipelineFocus={pipelinePinned ? interactive.pipelineStage : null}
             zoomRequest={zoomRequest}
           />
 
-          <Suspense fallback={null}>
-            {inspection ? <InspectionModel asset={inspection} /> : interactive.proofOpen && activeProofTarget ? (
-              <PaperProofStage3D
-                target={activeProofTarget}
-                cameraRefOutput={proofCamRef}
-                onEvidenceSettled={onProofSettled}
-              />
-            ) : (
-              <SlideStageContent
-                slide={slide}
-                beatTime={beatTime}
-                interactive={interactive}
-              />
-            )}
-          </Suspense>
-
-          {!interactive.proofOpen && (inspection && ['pizza', 'pasta', 'sandwich'].includes(inspection) ? (
-            <Shadow position={[0, .003, 0]} scale={[3.8, 3.8, 1]} color="#253247" opacity={.29} colorStop={.32} />
-          ) : (
-            <ContactShadows
-              key={`${slide.id}-${inspection ?? "slide"}`}
-              frames={1}
-              position={[0, -1.86, 0]}
-              opacity={0.14}
-              scale={12}
-              blur={4}
-              far={4}
-              resolution={1024}
-            />
-          ))}
+          <PersistentStages slideId={slide.id} interactive={interactive} inspection={inspection}
+            blocked={interactive.proofOpen||modalOpen} Stage={SlideStageContent} Inspector={InspectionModel} onLoading={setStageLoading} />
+          <SceneActivity active={interactive.proofOpen}>
+            <group visible={interactive.proofOpen}>
+              <Suspense fallback={null}>
+                {activeProofTarget&&<PaperProofStage3D target={activeProofTarget} cameraRefOutput={proofCamRef} onEvidenceSettled={onProofSettled} />}
+              </Suspense>
+            </group>
+          </SceneActivity>
+          {!interactive.proofOpen&&<Shadow position={inspection&&['pizza','pasta','sandwich'].includes(inspection)?[0,.003,0]:[0,-1.86,0]} scale={inspection? [3.8,3.8,1]:[11,11,1]} color="#253247" opacity={.23} colorStop={.24} />}
 
           {/* Local studio reflections for glass, metal and ceramic. */}
           <BrightStudioEnvironment />
-          <StudioPostFX enabled={!interactive.proofOpen} />
         </Canvas>
         {inspection ? <>
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-6 p-5 sm:p-9">

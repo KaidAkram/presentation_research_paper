@@ -9,10 +9,13 @@
       "source": "https://sketchfab.com/3d-models/pasta-bowl-polycam-732042b6cff4493eb6281d90e1b46dc1",
       "title": "Pasta Bowl - Polycam"
     },
-    "bytes": 2975568,
-    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
-    "sha256": "8cec59e8e3641d0cfe720a469407bd9f4907c481b8c7ae11fe7d1d439b3ec5cf",
-    "compression": "KHR_draco_mesh_compression"
+    "bytes": 357900,
+    "preparation": "Centered pivot, uniform scale, simplified geometry, 1024px hero / 512px decorative WebP textures, Draco compression",
+    "sha256": "11e8815b827296d262f19e60af899916bdabbafc4a304c74c99aae1ead3671c5",
+    "compression": "KHR_draco_mesh_compression",
+    "triangles": 24995,
+    "texture_limit": 1024,
+    "texture_format": "WebP"
   },
   "pizza": {
     "file": "pizza.glb",
@@ -24,10 +27,13 @@
       "source": "https://sketchfab.com/3d-models/pizza-53ea3b41f92c475295367c1096538573",
       "title": "Pizza"
     },
-    "bytes": 8716476,
-    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
-    "sha256": "a6dc27ea42748efc469a9aaf8437983c6fff79aab13be1f58b0dfe8f1e4690b2",
-    "compression": "KHR_draco_mesh_compression"
+    "bytes": 573576,
+    "preparation": "Centered pivot, uniform scale, simplified geometry, 1024px hero / 512px decorative WebP textures, Draco compression",
+    "sha256": "f7c05cf02dfda849297bdecffcf989b7fa688b44280b381f14ba3a01c7b9c635",
+    "compression": "KHR_draco_mesh_compression",
+    "triangles": 2808,
+    "texture_limit": 1024,
+    "texture_format": "WebP"
   },
   "sandwich": {
     "file": "e76432de58f045f2a4384b03bf2e1f6e.glb",
@@ -37,12 +43,15 @@
       "author": "seirogan (https://sketchfab.com/seirogan)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
       "source": "https://sketchfab.com/3d-models/e76432de58f045f2a4384b03bf2e1f6e",
-      "title": "ショルダーベーコンサンド"
+      "title": "ã‚·ãƒ§ãƒ«ãƒ€ãƒ¼ãƒ™ãƒ¼ã‚³ãƒ³ã‚µãƒ³ãƒ‰"
     },
-    "bytes": 2576772,
-    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
-    "sha256": "a03d5636b28f75d60feefcd1483de9aac871b46ebcd3a6d33478e32444c442aa",
-    "compression": "KHR_draco_mesh_compression"
+    "bytes": 308832,
+    "preparation": "Centered pivot, uniform scale, simplified geometry, 1024px hero / 512px decorative WebP textures, Draco compression",
+    "sha256": "57f84ccbe6a89f1a23589717612167f8ef690d888eb898422515dd128a56a929",
+    "compression": "KHR_draco_mesh_compression",
+    "triangles": 24999,
+    "texture_limit": 1024,
+    "texture_format": "WebP"
   },
   "decorative_pizza": {
     "file": "panuccis_pizza.glb",
@@ -54,10 +63,13 @@
       "source": "https://sketchfab.com/3d-models/panuccis-pizza-4f84fe04f0354453b14fd244d19e76a7",
       "title": "Panucci's Pizza"
     },
-    "bytes": 257532,
-    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
-    "sha256": "b5aefe309ad283c189cd915b097cc0215d1448262d16dc3d4b15f1e81c5b6804",
-    "compression": "KHR_draco_mesh_compression"
+    "bytes": 72536,
+    "preparation": "Centered pivot, uniform scale, simplified geometry, 1024px hero / 512px decorative WebP textures, Draco compression",
+    "sha256": "537990916632004f9e9eb5d85371036999daf37256f9ce88617b62a016d011e0",
+    "compression": "KHR_draco_mesh_compression",
+    "triangles": 8999,
+    "texture_limit": 512,
+    "texture_format": "WebP"
   },
   "decorative_sandwich": {
     "file": "club_sandwich_pile.glb",
@@ -69,24 +81,30 @@
       "source": "https://sketchfab.com/3d-models/club-sandwich-pile-82fa791d53d8483c8a35c80a6369a68a",
       "title": "Club sandwich pile"
     },
-    "bytes": 3473800,
-    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
-    "sha256": "b9194be13f35243ada8b4c3f559772a4da545f4cd8aac82f03373c6ca1496dd2",
-    "compression": "KHR_draco_mesh_compression"
+    "bytes": 148996,
+    "preparation": "Centered pivot, uniform scale, simplified geometry, 1024px hero / 512px decorative WebP textures, Draco compression",
+    "sha256": "27a0600032ab6b4730dce96930ef9074be960f9afc433a7a2f5ddf179c5981e8",
+    "compression": "KHR_draco_mesh_compression",
+    "triangles": 9045,
+    "texture_limit": 512,
+    "texture_format": "WebP"
   },
   "stamp": {
     "file": "stamp_of_the_jewish_religious_congregation.glb",
     "kind": "stamp",
     "original_sha256": "a6938f41060dbec9f59be2de45595998764bef992ce51ce0a456d49252a45ead",
     "source": {
-      "author": "Virtual Museums of Małopolska (https://sketchfab.com/WirtualneMuzeaMalopolski)",
+      "author": "Virtual Museums of MaÅ‚opolska (https://sketchfab.com/WirtualneMuzeaMalopolski)",
       "license": "CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)",
       "source": "https://sketchfab.com/3d-models/stamp-of-the-jewish-religious-congregation-2119148f2741425aa4eec00f970b3720",
       "title": "Stamp of the Jewish Religious Congregation"
     },
-    "bytes": 2241308,
-    "preparation": "Centered horizontal pivot, grounded bottom, uniform scale, PBR materials, resized embedded textures",
-    "sha256": "f309fa88148c3737191629471665733db2fe853271fd61535f291b603e21d609",
-    "compression": "KHR_draco_mesh_compression"
+    "bytes": 108780,
+    "preparation": "Centered pivot, uniform scale, simplified geometry, 1024px hero / 512px decorative WebP textures, Draco compression",
+    "sha256": "b6bb9b18d559202ae1ac93e23d8b68664c312a6f90e017d36a8c1a2af27381ce",
+    "compression": "KHR_draco_mesh_compression",
+    "triangles": 9591,
+    "texture_limit": 512,
+    "texture_format": "WebP"
   }
 }

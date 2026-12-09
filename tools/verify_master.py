@@ -8,6 +8,7 @@ OUT=Path('artifacts/master')
 URL='http://127.0.0.1:5174/presentation_research_paper/'
 
 def main():
+    OUT.mkdir(parents=True,exist_ok=True)
     result={'errors':[],'warnings':[],'slides':[],'assets':[],'loop':[]}
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=['--enable-gpu','--use-angle=d3d11','--enable-webgl'])
@@ -16,7 +17,7 @@ def main():
         page.on('pageerror',lambda e:result['errors'].append(str(e)))
         page.on('console',lambda m:result['warnings'].append(m.text) if m.type in ['error','warning'] else None)
         page.on('response',lambda r:result['errors'].append(f'{r.status} {r.url}') if r.status>=400 else result['assets'].append(r.url) if '/models/' in r.url else None)
-        page.goto(URL);page.wait_for_timeout(4000)
+        page.goto(URL);page.wait_for_function('window.__STAGE_CACHE__?.complete',timeout=120000)
         def jump(i,delay=1700):
             page.get_by_role('button',name=f'Go to slide {i}:').click()
             page.wait_for_timeout(delay)
@@ -37,6 +38,17 @@ def main():
                 # Generate the mathematical training illustration from the actual supplied scan.
                 page.locator('canvas[data-r3f-stage]').screenshot(path=str(OUT/'pasta-canvas.png'))
             page.keyboard.press('Escape');page.wait_for_timeout(700)
+        result['gpu_routes']=[]
+        for slide in [1,3,7,9,14]:
+            jump(slide)
+            if slide==7:
+                page.get_by_role('button',name=re.compile('Select pipeline stage 4:')).click();page.wait_for_timeout(650)
+            target=next(t for t in page.evaluate('window.__PRESENTATION_DEBUG__.getExhibitTargets()') if t['asset']=='gpu')
+            page.mouse.click(target['x'],target['y']);page.wait_for_timeout(800)
+            assert page.evaluate('window.__PRESENTATION_DEBUG__.inspection')=='gpu',slide
+            result['gpu_routes'].append(slide)
+            print('GPU route',slide,flush=True)
+            page.keyboard.press('Escape');page.wait_for_timeout(500)
         jump(4)
         for _ in range(19):
             page.wait_for_timeout(1000)
@@ -64,6 +76,13 @@ def main():
             assert page.locator('.proof-math .katex').count()>0
             shot('proof-math-'+str(i))
             page.keyboard.press('Escape')
+        jump(13)
+        page.keyboard.press('p')
+        page.wait_for_function('window.__PAPER_PROOF_DEBUG__?.settled',timeout=10000)
+        result['table_viii_proof']=page.evaluate('window.__PAPER_PROOF_DEBUG__')
+        assert result['table_viii_proof']['targetId']=='s13-table8'
+        shot('proof-table-viii-optimized')
+        page.keyboard.press('Escape')
         jump(6)
         for label in ['Spherical harmonics','Alpha compositing','Training objective']:
             page.get_by_role('button',name=re.compile(label,re.I)).click()
@@ -75,5 +94,6 @@ def main():
         browser.close()
     (OUT/'verification.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     assert not result['errors'] and not result['warnings'],result
+    print('PASS: 18 slides, dish/GPU routing, loop, stamp, paper, math and responsive layouts.',flush=True)
 
 if __name__=='__main__':main()

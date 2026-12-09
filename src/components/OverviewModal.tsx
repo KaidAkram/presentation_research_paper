@@ -36,9 +36,9 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
 
   if (mode === 'shortcuts') {
     const shortcuts = [
-      ['Right Arrow / PageDown / D', 'Next slide'],
-      ['Left Arrow / PageUp / A', 'Previous slide'],
-      ['Space / Right Arrow', 'Next slide'],
+      ['Right Arrow / PageDown / D', 'Next slide / pipeline stage'],
+      ['Left Arrow / PageUp / A', 'Previous slide / pipeline stage'],
+      ['Space / Right Arrow', 'Advance; press again to skip the pipeline exit'],
       ['K', 'Pause / Play beat choreography'],
       ['P', 'Toggle paper proof zoom'],
       ['R', 'Reset camera'],

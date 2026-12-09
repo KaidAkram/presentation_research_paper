@@ -1,6 +1,8 @@
+import { Line } from './StableLine';
+import { useSceneFrame as useFrame, SceneHtml as Html } from './SceneActivity';
 import React, { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Html, Line } from '@react-three/drei';
+
+
 import * as THREE from 'three';
 import { usePresentationClock } from './PresentationTimeline';
 import type { BakedSplatDataset } from './GaussianSplatMaterial';

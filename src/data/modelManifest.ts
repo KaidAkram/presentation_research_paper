@@ -151,14 +151,15 @@ export const SPLAT_ASSETS: Record<'pizza' | 'pasta' | 'sandwich', { url: string;
   sandwich: { url: publicAsset('/assets/splats/dish_sandwich.splatbin'), totalCount: 5880, surfaceCount: 5500, haloCount: 380 },
 };
 
-/** Maps each slide (1..18) to its required ModelKeys for prioritized/adjacent loading (keeps memory tight!). */
+/** Only assets actually used by each stage; adjacent stages warm separately. */
 export function getModelsForSlide(slideId: number): ModelKey[] {
   switch (slideId) {
     case 1:
+      return ['webar_smartphone', 'dish_pizza'];
     case 18:
-      return ['rtx_gpu', 'webar_smartphone', 'dish_pizza', 'dish_sandwich'];
+      return ['dish_pasta', 'dish_pizza', 'dish_sandwich'];
     case 2:
-      return ['printed_menu', 'turntable_studio_rig', 'dish_pizza', 'webar_smartphone'];
+      return ['dish_pizza', 'webar_smartphone'];
     case 3:
       return ['rtx_gpu', 'dish_pizza', 'webar_smartphone'];
     case 4:
@@ -167,7 +168,7 @@ export function getModelsForSlide(slideId: number): ModelKey[] {
     case 6:
       return [];
     case 7:
-      return ['camera_mini', 'turntable_studio_rig', 'rtx_gpu', 'webar_smartphone', 'dish_sandwich'];
+      return ['camera_mini', 'turntable_studio_rig', 'webar_smartphone', 'dish_sandwich', 'dish_pizza'];
     case 8:
       return ['turntable_studio_rig', 'dish_sandwich', 'camera_mini'];
     case 9:

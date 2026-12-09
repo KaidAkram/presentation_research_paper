@@ -1,0 +1,20 @@
+import fs from 'node:fs/promises';
+const directory='artifacts/performance/environment-bake';
+await fs.mkdir(directory,{recursive:true});
+// Offline-only 128px cube faces; rough studio reflections need no 256px bake.
+const three=await fs.readFile('node_modules/three/build/three.module.js','utf8');
+await fs.writeFile(directory+'/three.module.js',three.replace('this._setSize( 256 );','this._setSize( 128 );'));
+const room=await fs.readFile('node_modules/three/examples/jsm/environments/RoomEnvironment.js','utf8');
+await fs.writeFile(directory+'/RoomEnvironment.js',room.replace("from 'three'","from './three.module.js'"));
+await fs.writeFile(directory+'/bake.js',`import * as THREE from './three.module.js';
+import { RoomEnvironment } from './RoomEnvironment.js';
+const gl=new THREE.WebGLRenderer();
+const room=new RoomEnvironment(),generator=new THREE.PMREMGenerator(gl);
+const target=generator.fromScene(room,.04);
+const {width,height}=target;
+const pixels=new Uint16Array(width*height*4);
+gl.readRenderTargetPixels(target,0,0,width,height,pixels);
+const bytes=new Uint8Array(pixels.buffer);let raw='';for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));
+window.__BAKED_ENV__={width,height,base64:btoa(raw)};
+`);
+await fs.writeFile(directory+'/index.html','<script type="module" src="bake.js"></script>');

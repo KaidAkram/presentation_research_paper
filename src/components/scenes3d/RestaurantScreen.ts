@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 
+const screens=new Map<string,THREE.CanvasTexture>();
+
 export function makeRestaurantScreen(dish: 'pizza' | 'pasta' | 'sandwich') {
-  const c = document.createElement('canvas'); c.width = 768; c.height = 1536;
-  const x = c.getContext('2d')!;
+  if(screens.has(dish))return screens.get(dish)!;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+  const x = c.getContext('2d')!;x.scale(2/3,2/3);
   x.fillStyle = '#eee9df'; x.fillRect(0, 0, 768, 1536);
   x.fillStyle = '#191d1b';
   x.font = '500 22px Inter, sans-serif'; x.fillText('9:41', 42, 46);
@@ -32,5 +35,6 @@ export function makeRestaurantScreen(dish: 'pizza' | 'pasta' | 'sandwich') {
   x.fillStyle = '#7c8176'; x.font = '19px Inter, sans-serif'; x.fillText('No app. Just your browser.', 384, 1450);
   x.fillStyle = '#282d26'; x.beginPath(); x.roundRect(266, 1502, 236, 8, 4); x.fill();
   const texture = new THREE.CanvasTexture(c); texture.colorSpace = THREE.SRGBColorSpace; texture.flipY = false; texture.anisotropy = 8;
+  screens.set(dish,texture);
   return texture;
 }

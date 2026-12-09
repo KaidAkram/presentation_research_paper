@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PIPELINE_ENTER_MS, PIPELINE_EXIT_MS, type PipelineMotion } from './data/pipeline';
+import { PipelineStoryContext } from './components/scenes3d/PipelineStory';
 import { SLIDES, PAPER_META } from './data/slides';
 import { getProofTargetsForSlide } from './data/paperProofTargets';
 import { PresentationInteractiveState, Scene3D } from './components/Scene3D';
@@ -18,8 +20,7 @@ export function App() {
   const [modalMode, setModalMode] = useState<'overview' | 'shortcuts' | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Manual-selection pins so autoplay never overwrites user-picked stage/dish on Slides 7 & 12
-  const [pipelineStagePinned, setPipelineStagePinned] = useState(false);
+  // Preserve a presenter-selected dish on Slide 12.
   const [activeDishPinned, setActiveDishPinned] = useState(false);
 
   const [proofSettled, setProofSettled] = useState(false);
@@ -48,12 +49,24 @@ export function App() {
   });
 
   const currentSlide = SLIDES[currentIndex];
+  const [pipelinePrepared,setPipelinePrepared]=useState(false);
+  const [pipelineMotion,setPipelineMotion]=useState<PipelineMotion>({phase:'rest',startedAt:0,fromSlide:1});
+  const navigation=useRef({index:currentIndex,motion:pipelineMotion});
+  navigation.current={index:currentIndex,motion:pipelineMotion};
+  const onPipelinePrepared=useCallback(()=>{
+    setPipelinePrepared(true);
+    if(navigation.current.index===6&&navigation.current.motion.phase==='enter'){
+      setPipelineMotion(previous=>({...previous,startedAt:performance.now()}));
+    }
+  },[]);
 
-  const jumpTo = useCallback((idx: number) => {
+  const jumpTo = useCallback((idx: number, motion?:PipelineMotion) => {
     const clamped = Math.max(0, Math.min(SLIDES.length - 1, idx));
+    const fromSlide=navigation.current.index+1;
+    const now=performance.now();
+    setPipelineMotion(motion??{phase:clamped===6&&fromSlide!==8?'enter':'rest',startedAt:now,handoffAt:now,fromSlide});
     setCurrentIndex(clamped);
     setBeatTime(0);
-    setPipelineStagePinned(false);
     setActiveDishPinned(false);
     setProofSettled(false);
     setInteractive((prev) => ({
@@ -62,25 +75,53 @@ export function App() {
       proofTargetIndex: 0,
       showFig2Modal: false,
       activeFailureMode: null,
+      pipelineStage:clamped===6?(fromSlide===8?5:0):prev.pipelineStage,
     }));
   }, []);
 
   const handleNext = useCallback(() => {
-    if (currentIndex < SLIDES.length - 1) {
-      jumpTo(currentIndex + 1);
+    if(currentIndex===6&&!interactive.proofOpen){
+      if(pipelineMotion.phase==='exit'){jumpTo(7);return;}
+      if(interactive.pipelineStage<5){
+        setPipelineMotion({phase:'rest',startedAt:performance.now(),fromSlide:7});
+        setInteractive(previous=>({...previous,pipelineStage:previous.pipelineStage+1}));
+      }else setPipelineMotion({phase:'exit',startedAt:performance.now(),fromSlide:7});
+      return;
     }
-  }, [currentIndex, jumpTo]);
+    if(currentIndex<SLIDES.length-1)jumpTo(currentIndex+1);
+  },[currentIndex,jumpTo,interactive.pipelineStage,interactive.proofOpen,pipelineMotion.phase]);
 
   const handlePrev = useCallback(() => {
-    if (currentIndex > 0) {
-      jumpTo(currentIndex - 1);
+    if(currentIndex===6&&!interactive.proofOpen&&interactive.pipelineStage>0){
+      setPipelineMotion({phase:'rest',startedAt:performance.now(),fromSlide:7});
+      setInteractive(previous=>({...previous,pipelineStage:previous.pipelineStage-1}));
+      return;
     }
-  }, [currentIndex, jumpTo]);
+    if(currentIndex>0)jumpTo(currentIndex-1);
+  },[currentIndex,jumpTo,interactive.pipelineStage,interactive.proofOpen]);
+
+  useEffect(()=>{
+    if(currentIndex===7&&pipelineMotion.phase==='arrival'){
+      const timer=window.setTimeout(()=>setPipelineMotion(previous=>({...previous,phase:'rest'})),Math.max(0,1250-(performance.now()-pipelineMotion.startedAt)));
+      return()=>window.clearTimeout(timer);
+    }
+    if(currentIndex!==6)return;
+    if(pipelineMotion.phase==='enter'&&pipelinePrepared){
+      const timer=window.setTimeout(()=>setPipelineMotion(previous=>({...previous,phase:'rest'})),Math.max(0,PIPELINE_ENTER_MS-(performance.now()-pipelineMotion.startedAt)));
+      return()=>window.clearTimeout(timer);
+    }
+    if(pipelineMotion.phase==='exit'){
+      const timer=window.setTimeout(()=>jumpTo(7,{...pipelineMotion,phase:'arrival'}),Math.max(0,PIPELINE_EXIT_MS-(performance.now()-pipelineMotion.startedAt)));
+      return()=>window.clearTimeout(timer);
+    }
+  },[currentIndex,pipelinePrepared,pipelineMotion,jumpTo]);
+  useEffect(()=>{
+    if(modalMode&&pipelineMotion.phase==='exit')setPipelineMotion({phase:'rest',startedAt:performance.now(),fromSlide:7});
+  },[modalMode,pipelineMotion.phase]);
 
   const handleReplay = useCallback(() => {
     setReplayGen((g) => g + 1);
     setBeatTime(0);
-    setPipelineStagePinned(false);
     setActiveDishPinned(false);
     setProofSettled(false);
     setIsPlaying(true);
@@ -94,6 +135,7 @@ export function App() {
   }, []);
 
   const openProof = useCallback((targetIndex?: number) => {
+    if(currentIndex===6)setPipelineMotion({phase:'rest',startedAt:performance.now(),fromSlide:7});
     const targets = getProofTargetsForSlide(SLIDES[currentIndex].id);
     const defaultIdx = SLIDES[currentIndex].id === 13 ? Math.max(0, targets.findIndex((t) => t.id === 's13-table8')) : 0;
     const safeIdx = Math.max(0, Math.min(Math.max(0, targets.length - 1), targetIndex ?? defaultIdx));
@@ -118,12 +160,8 @@ export function App() {
   }, []);
 
   const handleSelectPipelineStage = useCallback((stageIdx: number) => {
-    setPipelineStagePinned(true);
-    setInteractive((prev) => ({ ...prev, pipelineStage: stageIdx }));
-  }, []);
-
-  const handleTogglePipelineAuto = useCallback(() => {
-    setPipelineStagePinned((p) => !p);
+    setPipelineMotion({phase:'rest',startedAt:performance.now(),fromSlide:7});
+    setInteractive((prev) => ({ ...prev, pipelineStage: Math.max(0,Math.min(5,stageIdx)) }));
   }, []);
 
   const handleSelectDish = useCallback((dishIdx: number) => {
@@ -154,15 +192,10 @@ export function App() {
     setElapsedSec(totalTime);
   }, []);
 
-  // Auto-cycle subtle pipeline / dish highlights when playing & unpinned (never clobbers user choice)
+  // Cycle production dishes until the presenter picks one.
   useEffect(() => {
     if (!isPlaying || interactive.proofOpen) return;
-    if (currentSlide.id === 7 && !pipelineStagePinned) {
-      const stage = Math.floor(beatTime / 1.8) % 6;
-      setInteractive((prev) =>
-        prev.pipelineStage === stage ? prev : { ...prev, pipelineStage: stage }
-      );
-    } else if (currentSlide.id === 12 && !activeDishPinned && !interactive.showFig2Modal) {
+    if (currentSlide.id === 12 && !activeDishPinned && !interactive.showFig2Modal) {
       const dish = Math.floor(beatTime / 3.0) % 3;
       setInteractive((prev) =>
         prev.activeDish === dish ? prev : { ...prev, activeDish: dish }
@@ -172,7 +205,6 @@ export function App() {
     beatTime,
     currentSlide.id,
     isPlaying,
-    pipelineStagePinned,
     activeDishPinned,
     interactive.proofOpen,
     interactive.showFig2Modal,
@@ -256,7 +288,11 @@ export function App() {
     toggleFullscreen,
   ]);
 
+  const pipelineStory=useMemo(()=>({view:currentSlide.id,stage:interactive.pipelineStage,prepared:pipelinePrepared,motion:pipelineMotion,
+    select:handleSelectPipelineStage,next:handleNext,previous:handlePrev,onPrepared:onPipelinePrepared}),
+    [currentSlide.id,interactive.pipelineStage,pipelinePrepared,pipelineMotion,handleSelectPipelineStage,handleNext,handlePrev,onPipelinePrepared]);
   return (
+    <PipelineStoryContext.Provider value={pipelineStory}>
     <PresentationTimelineProvider
       slideId={currentSlide.id}
       isPlaying={isPlaying}
@@ -284,7 +320,6 @@ export function App() {
           interactive={interactive}
           modalOpen={modalMode !== null}
           cameraResetGen={cameraResetGen}
-          pipelinePinned={pipelineStagePinned}
           onCloseProof={closeProof}
           onProofSettled={setProofSettled}
           onWebGLStatusChange={setWebglActive}
@@ -305,9 +340,6 @@ export function App() {
             beatTime={beatTime}
             interactive={interactive}
             setInteractive={setInteractive}
-            pipelineStagePinned={pipelineStagePinned}
-            onSelectPipelineStage={handleSelectPipelineStage}
-            onTogglePipelineAuto={handleTogglePipelineAuto}
             activeDishPinned={activeDishPinned}
             onSelectDish={handleSelectDish}
             onToggleDishAuto={handleToggleDishAuto}
@@ -356,6 +388,7 @@ export function App() {
         />
       </div>
     </PresentationTimelineProvider>
+    </PipelineStoryContext.Provider>
   );
 }
 

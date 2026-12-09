@@ -1,5 +1,6 @@
+import { useSceneFrame as useFrame } from './SceneActivity';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SPLAT_ASSETS } from '../../data/modelManifest';
 import { ModelAsset3D, type NodeMap } from './ModelAsset3D';
@@ -45,6 +46,8 @@ interface GaussianDish3DProps {
   meshMixOverride?: number;
   inspectable?: boolean;
   hedgehogOverlay?: boolean;
+  onSolidReady?: () => void;
+  meshOpacityRef?: React.MutableRefObject<number>;
 }
 
 const MODE_INT: Record<SplatVisualMode, number> = {
@@ -67,6 +70,8 @@ const HIGHLIGHT_INT: Record<'all' | 'mu' | 'sigma' | 'alpha' | 'sh', number> = {
 
 export const GaussianDish3D: React.FC<GaussianDish3DProps> = ({
   hedgehogOverlay = false,
+  onSolidReady,
+  meshOpacityRef,
   variant = 'pizza',
   mode = 'normal',
   shDegree = 2,
@@ -104,7 +109,9 @@ export const GaussianDish3D: React.FC<GaussianDish3DProps> = ({
   const tmpQuat = useMemo(() => new THREE.Quaternion(), []);
   const tmpRotMat = useMemo(() => new THREE.Matrix4(), []);
 
+  const needsSplats = !['normal','mesh'].includes(mode) || hedgehogOverlay || morphSequence || meshMixOverride===0;
   useEffect(() => {
+    if(!needsSplats)return;
     let mounted = true;
     loadBakedSplatDataset(SPLAT_ASSETS[variant].url)
       .then((d) => {
@@ -116,10 +123,10 @@ export const GaussianDish3D: React.FC<GaussianDish3DProps> = ({
     return () => {
       mounted = false;
     };
-  }, [variant]);
+  }, [variant,needsSplats]);
 
   const { geometry, interleavedAttr, material, sorter, activeIndices, activeMeta } = useMemo(() => {
-    const cap = dataset ? dataset.totalCount : 5880;
+    const cap = dataset ? dataset.totalCount : 1;
     const { geometry: geo, interleavedAttr: attr } = createSplatInstancedGeometry(cap);
     const mat = createGaussianSplatMaterial();
     const s = new SplatDepthSorter(cap);
@@ -191,8 +198,9 @@ export const GaussianDish3D: React.FC<GaussianDish3DProps> = ({
         });
       }
       foodMatsRef.current = list;
+      onSolidReady?.();
     },
-    []
+    [onSolidReady]
   );
 
   useFrame(({ camera }, rawDelta) => {
@@ -241,8 +249,8 @@ export const GaussianDish3D: React.FC<GaussianDish3DProps> = ({
       foodGroupRef.current.visible = meshAlpha > 0.015;
       for (const entry of foodMatsRef.current) {
         const fading = meshAlpha < 0.99;
-        entry.mat.transparent = fading ? true : entry.baseTransparent;
-        entry.mat.opacity = meshAlpha;
+        entry.mat.transparent = meshOpacityRef ? true : fading ? true : entry.baseTransparent;
+        entry.mat.opacity = meshAlpha * (meshOpacityRef?.current??1);
         entry.mat.depthWrite = fading ? meshAlpha > 0.65 : entry.baseDepthWrite;
       }
     }

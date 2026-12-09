@@ -1,6 +1,7 @@
+import { useSceneFrame as useFrame, SceneHtml as Html } from './SceneActivity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useGLTF, Html } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+
 import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { publicAsset } from '../../publicAsset';

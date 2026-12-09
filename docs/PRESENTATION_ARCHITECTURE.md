@@ -20,7 +20,7 @@ The web copies use normalized pivots, uniform scale, resized embedded textures a
 
 ``ModelAsset3D.tsx` uses GLTFLoader through `useGLTF`, shared geometry/textures and cloned per-instance materials. `GaussianDish3D.tsx` loads these GLBs for solid food views and the separate, explicitly illustrative surface-sampled Gaussian datasets for technical demonstrations. The measured research PLY results remain independent from presentation asset file sizes.
 
-`BrightStudioEnvironment.tsx` creates a local RoomEnvironment with PMREM reflections; `Scene3D.tsx` adds soft key, fill and rim lighting, contact shadows, ACES exposure 1.1, sRGB output and DPR capped at 1.5. `StudioPostFX.tsx` supplies restrained emissive-only bloom and tone mapping, with the tested r169 depth-source compatibility fix.
+`BrightStudioEnvironment.tsx` loads a locally baked HDR RoomEnvironment. `Scene3D.tsx` adds soft key, fill and rim lighting, lightweight ground shadows, native ACES exposure 1.1, sRGB output and DPR capped at 1.5. Expensive full-screen postprocessing and live contact-shadow render targets are disabled. See PERFORMANCE_OPTIMIZATION.md for measured limits.
 
 ## Physical paper
 
@@ -36,6 +36,38 @@ ArrowRight / Space: next; ArrowLeft: previous; K: pause/play; G: overview; R: re
 
 MasterScenes3D.tsx implements the 14-second reconstruction/disintegration loop, the synchronized 300K stamp slam, decorative props and closing turntable. MathPolish3D.tsx supplies interactive projection, directional radiance, front-to-back alpha blending and training-image/error visuals. Six paper pages remain in a finite shared loader cache to avoid repeated decoding during navigation.
 
+## Slide 7 pipeline carousel
+
+`data/pipeline.ts` defines the six paper-aligned captions and timing constants.
+`PipelineStory.tsx` bridges discrete navigation state from App to the persistent
+Canvas and editorial overlay. Space/right/left step through stages while on Slide
+7; back from Stage 01 returns to Slide 6. Stage 06 Next starts a 1.1-second reverse
+roll and capture handoff; another Next skips it. Direct slide dots and overview
+jumps remain immediate. Automatic stage cycling has been removed.
+
+`PipelineCarousel3D.tsx` mounts all six floating objects once. Focus, transforms,
+opacity, idle motion and Gaussian compression use refs, not frame-rate React state.
+The active object is full scale/opacity; neighboring arc offsets use approximately
+0.52/0.45 and 0.32/0.18 scale/opacity, with the outer item hidden. Z placement,
+soft shadows and faded neighbors provide depth cues without a full-screen blur pass.
+
+Cached stage 7 is also the visible scene for Slide 8. Its actual acquisition GLTF
+node remains the same object while moving to [-2.15, -0.58, 0] with total rig scale
+0.84. Orbiting camera/frustum overlays fade in on capture arrival. Continuous rig
+time avoids rotation resets at the slide boundary. Cached stage 6 remains visible
+for the first 400 ms of a 6-to-7 entrance, collapsing into the central glow.
+
+Carousel resources receive priority while Slides 5/6 are displayed. Unrelated
+background mounts and shader warming pause during carousel use and the handoff.
+Both the normal and Math II radiance lighting variants are prepared in advance.
+`CaptureEvidencePanel.tsx` is shared by the final exit animation and Slide 8, so
+Table III and the 300-frame curation panel have identical final placement.
+
+`tools/verify-carousel.py` covers entrance, six states, neighboring 3D picks,
+GPU inspection/re-entry, the shared GLTF identity, reverse navigation, interruptions,
+exit skipping, proof buttons and 1440/1280/1024 layouts. `benchmark-carousel.py`
+records independent unclamped frame intervals without screenshot capture overhead.
+
 ## Build and validation
 
 ```powershell
@@ -45,3 +77,18 @@ python -X utf8 tools/verify_editorial.py
 ```
 
 Production preview is used in the restricted Windows environment. The automated browser checks are limited to the loopback app in an isolated test browser; they do not control the user's browser or attempt external asset downloads. Results, renders, source-data checks and performance samples are under `artifacts/editorial/`.
+
+## Pipeline verification ? 9 December 2026
+
+Production TypeScript/Vite build passed. Browser validation passed all six stages,
+neighbor picks, repeated GPU inspection, Fig. 1 and filters proofs, entrance/exit
+interruption, shared acquisition GLTF identity, all three Math II handoffs,
+pause/resume, all 18 slides and 1024/1280/1440 layouts. No runtime or WebGL
+errors/warnings were reported. Paper data arrays remain unchanged.
+
+Measured on Intel Iris Xe / ANGLE D3D11 at 1440?900, DPR 1.5, using independent
+unclamped rAF samples without screenshots: all 15 stage switches had maximum frame
+intervals of 16.7?16.8 ms; entrance maximum 16.8 ms; exit p95 16.8 ms with one
+33.3 ms interval. This supports approximately 60 FPS locally, not a guarantee for
+every device. The GLB resource count was unchanged throughout stage switching.
+Raw timing and functional results are in `artifacts/carousel/` (Git-ignored).

@@ -1,6 +1,7 @@
+import { useSceneFrame as useFrame } from './SceneActivity';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { RoundedBox } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surfaceMap, surfaceRelief } from './StudioMaterials';
@@ -75,9 +76,7 @@ function AxialFan({ x, blade, warning }: { x: number; blade: THREE.BufferGeometr
   </group>;
 }
 
-/** A closed, beveled shroud with real fan apertures, rather than a wire-like frame. */
-export function StudioGPU3D({ warning = false }: { warning?: boolean }) {
-  const { fascia, blade, label } = useMemo(() => {
+function buildGpuResources(){
     const s = roundedShape(2.86, 1.22, 0.085);
     for (const x of [-0.68, 0.68]) {
       const hole = new THREE.Path(); hole.absarc(x, 0, 0.463, 0, Math.PI * 2, true); s.holes.push(hole);
@@ -90,8 +89,14 @@ export function StudioGPU3D({ warning = false }: { warning?: boolean }) {
     ctx.fillStyle = '#697584'; ctx.font = '24px Inter, sans-serif'; ctx.fillText('CUDA  /  RESEARCH', 635, 75);
     const label = new THREE.CanvasTexture(canvas); label.colorSpace = THREE.SRGBColorSpace; label.anisotropy = 8;
     return { fascia, blade: makeRotor(), label };
-  }, []);
-  useEffect(() => () => { fascia.dispose(); blade.dispose(); label.dispose(); }, [fascia, blade, label]);
+
+}
+let sharedGpuResources:ReturnType<typeof buildGpuResources>|undefined;
+function getSharedGpuResources(){return sharedGpuResources ??= buildGpuResources();}
+
+/** A closed, beveled shroud with real fan apertures, rather than a wire-like frame. */
+export function StudioGPU3D({ warning = false }: { warning?: boolean }) {
+  const { fascia, blade, label } = useMemo(getSharedGpuResources, []);
   return <group>
     <mesh name="gpu-status-led" position={[1.29,.54,.17]}><sphereGeometry args={[.015,12,8]} /><meshStandardMaterial color={warning?'#ef4444':'#10b981'} emissive={warning?'#ef4444':'#10b981'} emissiveIntensity={3} roughness={.3} /></mesh>
     <RoundedBox args={[2.77, 1.1, 0.04]} radius={0.035} position={[0, 0, -0.225]} castShadow><meshStandardMaterial color="#626b77" metalness={0.86} roughness={0.34} /></RoundedBox>

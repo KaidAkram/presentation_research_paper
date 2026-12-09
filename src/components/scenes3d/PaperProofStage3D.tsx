@@ -1,6 +1,8 @@
+import { Line } from './StableLine';
+import { useSceneFrame as useFrame } from './SceneActivity';
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import { Line } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
+
 import * as THREE from 'three';
 import { getPaperModelKey } from '../../data/modelManifest';
 import {

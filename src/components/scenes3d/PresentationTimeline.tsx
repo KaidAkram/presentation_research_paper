@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 
 export interface TimelineClockState {
@@ -123,8 +123,9 @@ export const PresentationTimelineProvider: React.FC<{
     return () => cancelAnimationFrame(rafId);
   }, [tickFrame]);
 
+  const value=useMemo(()=>({clockRef,tickFrame}),[tickFrame]);
   return (
-    <TimelineContext.Provider value={{ clockRef, tickFrame }}>
+    <TimelineContext.Provider value={value}>
       {children}
     </TimelineContext.Provider>
   );

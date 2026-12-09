@@ -1,6 +1,6 @@
 # Supplied 3D assets
 
-These models were supplied locally by the project owner. Source attribution is retained from their embedded glTF metadata. Web copies have centered pivots, consistent scale, resized textures, PBR material adjustments and Draco geometry compression.
+These models were supplied locally by the project owner. Source attribution is retained from their embedded glTF metadata. Web copies have centered pivots, consistent scale, PBR material adjustments and Draco geometry compression. For the performance pass, meshes were simplified (hero dishes approximately 25K triangles; decorative props under 10K), with WebP textures capped at 1024 px for heroes and 512 px for decoration. The pizza's original 2,808-triangle silhouette is retained. See LOCAL_ASSETS.json for current file hashes and triangle counts.
 
 | File | Creator | Original source | License |
 | --- | --- | --- | --- |
